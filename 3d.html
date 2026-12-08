@@ -7,17 +7,27 @@
   <link rel="icon" type="image/png" href="img/logo perso.png" />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/grille.css" />
+  <style>
+    /* Nettoyage du lien autour du logo (enlève le contour au clic) */
+    .logo a {
+      display: inline-block;
+      outline: none;
+      border: none;
+    }
+  </style>
 </head>
 
 <body>
 
   <header>
     <div class="logo">
-      <img src="img/logo insta.png" alt="Logo" />
+      <!-- Le lien ajouté ici pour ramener à l'accueil -->
+      <a href="index.html">
+        <img src="img/logo insta.png" alt="Logo" />
+      </a>
     </div>
     <nav>
       <a href="apropos.html">À propos</a>
-      <a href="projet2.html">Projets</a>
     </nav>
   </header>
 
