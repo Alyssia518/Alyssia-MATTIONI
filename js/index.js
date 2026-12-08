@@ -43,25 +43,30 @@ function drawTrackerConnectors() {
     const nodeRect = node.getBoundingClientRect();
     let d;
 
+    // Génération d'un chemin organique (courbe de Bézier avec bruit)
     if (isMobile) {
-      // Sur mobile, on fait une courbe fluide de chaque côté
       const nodeMidY = nodeRect.top + nodeRect.height / 2 - wrapRect.top;
       const onLeft = i % 2 === 0;
       const nodeEdgeX = onLeft ? nodeRect.left - wrapRect.left : nodeRect.right - wrapRect.left;
       
-      // Courbe de Bézier pour relier le centre au bouton
-      const ctrlX = onLeft ? hubX - 50 : hubX + 50;
-      d = `M ${hubX} ${hubY} C ${ctrlX} ${hubY}, ${ctrlX} ${nodeMidY}, ${nodeEdgeX} ${nodeMidY}`;
+      // Points de contrôle aléatoires pour l'effet organique
+      const ctrlX1 = hubX + (onLeft ? -30 : 30) + (Math.random() - 0.5) * 40;
+      const ctrlY1 = hubY + (nodeMidY - hubY) * 0.3;
+      const ctrlX2 = nodeEdgeX + (onLeft ? 30 : -30) + (Math.random() - 0.5) * 40;
+      const ctrlY2 = nodeMidY + (hubY - nodeMidY) * 0.3;
+      
+      d = `M ${hubX} ${hubY} C ${ctrlX1} ${ctrlY1}, ${ctrlX2} ${ctrlY2}, ${nodeEdgeX} ${nodeMidY}`;
     } else {
-      // Sur ordinateur, courbe fluide organique
       const nodeX = nodeRect.left + nodeRect.width / 2 - wrapRect.left;
       const nodeY = nodeRect.top - wrapRect.top - 6;
       
-      // Points de contrôle pour faire une belle courbe
-      const ctrlX = hubX + (nodeX - hubX) * 0.5;
-      const ctrlY = hubY + (nodeY - hubY) * 0.5;
-      
-      d = `M ${hubX} ${hubY} C ${hubX} ${ctrlY}, ${ctrlX} ${nodeY}, ${nodeX} ${nodeY}`;
+      // Courbe organique sur desktop
+      const ctrlX1 = hubX + (nodeX - hubX) * 0.2 + (Math.random() - 0.5) * 80;
+      const ctrlY1 = hubY + (nodeY - hubY) * 0.4;
+      const ctrlX2 = hubX + (nodeX - hubX) * 0.8 + (Math.random() - 0.5) * 80;
+      const ctrlY2 = hubY + (nodeY - hubY) * 0.6;
+
+      d = `M ${hubX} ${hubY} C ${ctrlX1} ${ctrlY1}, ${ctrlX2} ${ctrlY2}, ${nodeX} ${nodeY}`;
     }
 
     const path = document.createElementNS(svgNS, 'path');
@@ -75,7 +80,7 @@ function drawTrackerConnectors() {
       signal.setAttribute('d', 'M0,0 L2.6,-3.1 A4,4 0 1,0 2.6,3.1 Z');
       signal.setAttribute('class', 'connector-signal');
       const anim = document.createElementNS(svgNS, 'animateMotion');
-      anim.setAttribute('dur', '2.5s'); // Un peu plus lent pour l'effet organique
+      anim.setAttribute('dur', '2.5s'); 
       anim.setAttribute('begin', `${i * 0.3}s`);
       anim.setAttribute('repeatCount', 'indefinite');
       anim.setAttribute('rotate', 'auto');
