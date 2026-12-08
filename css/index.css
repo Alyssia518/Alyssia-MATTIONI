@@ -1,18 +1,25 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
+:root {
+  --bg-color: #F4F8FB; /* Fond blanc bleuté très propre */
+  --text-color: #0D47A1; /* Texte bleu foncé */
+  --line-bg: rgba(144, 202, 249, 0.4); /* Lignes de fond (bleu clair) */
+  --line-tracker: #1976D2; /* Lignes des boutons (bleu vif) */
+}
+
 html, body {
   height: 100%;
   font-family: 'Montserrat', sans-serif;
-  background: #FF0000 !important; /* FOND ROUGE POUR LE TEST */
+  background: var(--bg-color) !important;
   overflow-x: hidden;
-  color: #000000;
+  color: var(--text-color);
 }
 
 /* ---- Écran de chargement ---- */
 .loading-container {
   position: fixed; top: 0; left: 0; width: 100%; height: 100%;
   display: flex; justify-content: center; align-items: center;
-  background: #FF0000; z-index: 1000; 
+  background: var(--bg-color); z-index: 1000; 
   transition: opacity 0.5s ease-out;
 }
 .loading-container.fade-out { opacity: 0; }
@@ -29,16 +36,19 @@ html, body {
 }
 .main-content.show { display: flex; }
 
-/* ---- DESSIN ANIMÉ DE FOND ---- */
-.bg-motif-svg {
+/* ---- DESSIN DE FOND ---- */
+.bg-motif-svg, .tracker-motif-svg {
   position: fixed; top: 0; left: 0;
   width: 100%; height: 100%;
   pointer-events: none;
   z-index: 0;
 }
-.bg-motif-svg path { fill: none; stroke: #FFFFFF !important; stroke-width: 2; } 
-.bg-motif-svg circle { fill: none; stroke: #FFFFFF !important; stroke-width: 2; }
-.bg-motif-svg .is-dot { fill: #FFFFFF !important; stroke: none !important; }
+.tracker-motif-svg {
+  position: absolute;
+}
+.bg-motif-svg path, .tracker-motif-svg path { fill: none; stroke: var(--line-bg) !important; stroke-width: 1.5; } 
+.bg-motif-svg circle, .tracker-motif-svg circle { fill: none; stroke: var(--line-bg) !important; stroke-width: 1.5; }
+.bg-motif-svg .is-dot, .tracker-motif-svg .is-dot { fill: var(--line-bg) !important; stroke: none !important; }
 
 header, main, footer { position: relative; z-index: 1; }
 
@@ -58,12 +68,13 @@ header .logo img { height: 50px; width: auto; display: block; }
 .logo a { display: inline-block; outline: none; border: none; }
 
 nav a {
-  color: #000000;
+  color: var(--text-color);
   margin-left: 30px;
   text-decoration: none;
-  font-weight: 700;
+  font-weight: 500;
+  transition: color 0.3s ease;
 }
-nav a:hover { color: #FFFFFF; }
+nav a:hover { color: var(--line-tracker); }
 
 /* ---- Section Tracker ---- */
 main { flex: 1; }
@@ -78,16 +89,6 @@ main { flex: 1; }
   padding: 40px 20px;
 }
 
-.tracker-motif-svg {
-  position: absolute; top: 0; left: 0;
-  width: 100%; height: 100%;
-  pointer-events: none;
-  z-index: 0;
-}
-.tracker-motif-svg path { fill: none; stroke: #FFFFFF !important; stroke-width: 2; }
-.tracker-motif-svg circle { fill: none; stroke: #FFFFFF !important; stroke-width: 2; }
-.tracker-motif-svg .is-dot { fill: #FFFFFF !important; stroke: none !important; }
-
 .tracker-wrap {
   position: relative;
   padding-top: 10px;
@@ -95,11 +96,13 @@ main { flex: 1; }
   max-width: 1000px;
   z-index: 2;
 }
+
 .tracker-hub {
-  width: 10px; height: 10px;
-  background: #000000; 
+  width: 12px; height: 12px;
+  background: var(--line-tracker); 
   border-radius: 50%;
   margin: 0 auto 20px auto;
+  box-shadow: 0 0 10px rgba(25, 118, 210, 0.5);
 }
 
 .tracker-svg {
@@ -107,11 +110,13 @@ main { flex: 1; }
   width: 100%; height: 100%;
   overflow: visible; pointer-events: none;
 }
+/* LIGNES DES BOUTONS : Bleu vif et épais */
 .tracker-svg path.connector {
-  fill: none; stroke: #FFFF00 !important; stroke-width: 4; /* LIGNES JAUNES */
+  fill: none; stroke: var(--line-tracker) !important; stroke-width: 2.5;
   opacity: 1;
+  stroke-linecap: round;
 }
-.tracker-svg path.connector-signal { fill: #000000 !important; opacity: 1; }
+.tracker-svg path.connector-signal { fill: var(--line-tracker) !important; opacity: 1; }
 
 .tracker {
   position: relative;
@@ -129,21 +134,27 @@ main { flex: 1; }
 .tracker-item:nth-child(4) { margin-top: 140px; }
 .tracker-item:nth-child(5) { margin-top: 4px; }
 
-/* --- LES BOUTONS JAUNES AVEC ANGLES DROITS POUR LE TEST --- */
+/* --- BOUTONS "VITRES" INCRUSTÉS DANS LE RÉSEAU --- */
 .tracker-item {
   position: relative;
   display: flex; align-items: center; gap: 9px;
   padding: 12px 24px;
-  border: 4px solid #FFFF00 !important; /* BORDURE JAUNE */
-  border-radius: 0px !important; /* ANGLES DROITS */
-  background: #FFFF00 !important; /* FOND JAUNE */
-  color: #000000 !important; /* TEXTE NOIR */
+  border: 1.5px solid var(--line-tracker) !important; /* Bordure bleu vif */
+  border-radius: 0px !important; /* Angles droits */
+  background: rgba(255, 255, 255, 0.6) !important; /* Fond semi-transparent */
+  backdrop-filter: blur(4px); /* Floute légèrement le fond derrière */
+  -webkit-backdrop-filter: blur(4px);
+  color: var(--text-color) !important; 
   text-decoration: none;
-  font-weight: 700; font-size: 1rem;
+  font-weight: 600; font-size: 0.95rem;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05) !important;
 }
 .tracker-item:hover {
-  background: #FFFFFF !important; 
-  color: #FF0000 !important;
+  background: var(--line-tracker) !important; 
+  color: #ffffff !important;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 15px rgba(25, 118, 210, 0.3) !important;
 }
 
 /* ---- Footer ---- */
@@ -152,11 +163,25 @@ footer {
   padding: 40px 0 20px 0;
   text-align: center;
   font-size: 0.9rem;
-  color: #000000;
-  font-weight: 700;
+  color: var(--text-color);
+  font-weight: 500;
 }
 .footer-content { display: flex; justify-content: center; gap: 15px; margin-bottom: 10px; }
-.footer-content a { color: #000000; text-decoration: none; }
+.footer-content a { color: var(--text-color); text-decoration: none; transition: color 0.2s; }
+.footer-content a:hover { color: var(--line-tracker); }
 
 ::-webkit-scrollbar { display: none; }
 html { -ms-overflow-style: none; scrollbar-width: none; }
+
+@media (max-width: 768px) {
+  header { padding: 15px 20px; height: 70px; }
+  header .logo img { height: 40px; }
+  nav a { margin-left: 16px; font-size: 0.9rem; }
+  
+  .tracker { flex-direction: column; align-items: center; gap: 26px; margin-top: 30px; }
+  .tracker-item {
+    padding: 15px 20px; font-size: 0.92rem;
+    width: 85%; max-width: 340px; justify-content: center;
+  }
+  .tracker-item:nth-child(n) { margin-top: 0; }
+}
