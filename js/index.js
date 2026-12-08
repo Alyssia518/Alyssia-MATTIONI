@@ -44,16 +44,24 @@ function drawTrackerConnectors() {
     let d;
 
     if (isMobile) {
+      // Sur mobile, on fait une courbe fluide de chaque côté
       const nodeMidY = nodeRect.top + nodeRect.height / 2 - wrapRect.top;
       const onLeft = i % 2 === 0;
-      const spineX = onLeft ? nodeRect.left - wrapRect.left - 16 : nodeRect.right - wrapRect.left + 16;
-      const nodeEdgeX = onLeft ? nodeRect.left - wrapRect.left - 3 : nodeRect.right - wrapRect.left + 3;
-      d = `M ${hubX} ${hubY} L ${spineX} ${hubY} L ${spineX} ${nodeMidY} L ${nodeEdgeX} ${nodeMidY}`;
+      const nodeEdgeX = onLeft ? nodeRect.left - wrapRect.left : nodeRect.right - wrapRect.left;
+      
+      // Courbe de Bézier pour relier le centre au bouton
+      const ctrlX = onLeft ? hubX - 50 : hubX + 50;
+      d = `M ${hubX} ${hubY} C ${ctrlX} ${hubY}, ${ctrlX} ${nodeMidY}, ${nodeEdgeX} ${nodeMidY}`;
     } else {
+      // Sur ordinateur, courbe fluide organique
       const nodeX = nodeRect.left + nodeRect.width / 2 - wrapRect.left;
       const nodeY = nodeRect.top - wrapRect.top - 6;
-      const midY = hubY + (nodeY - hubY) * 0.55;
-      d = `M ${hubX} ${hubY} L ${hubX} ${midY} L ${nodeX} ${midY} L ${nodeX} ${nodeY}`;
+      
+      // Points de contrôle pour faire une belle courbe
+      const ctrlX = hubX + (nodeX - hubX) * 0.5;
+      const ctrlY = hubY + (nodeY - hubY) * 0.5;
+      
+      d = `M ${hubX} ${hubY} C ${hubX} ${ctrlY}, ${ctrlX} ${nodeY}, ${nodeX} ${nodeY}`;
     }
 
     const path = document.createElementNS(svgNS, 'path');
@@ -67,8 +75,8 @@ function drawTrackerConnectors() {
       signal.setAttribute('d', 'M0,0 L2.6,-3.1 A4,4 0 1,0 2.6,3.1 Z');
       signal.setAttribute('class', 'connector-signal');
       const anim = document.createElementNS(svgNS, 'animateMotion');
-      anim.setAttribute('dur', '1.8s');
-      anim.setAttribute('begin', `${i * 0.25}s`);
+      anim.setAttribute('dur', '2.5s'); // Un peu plus lent pour l'effet organique
+      anim.setAttribute('begin', `${i * 0.3}s`);
       anim.setAttribute('repeatCount', 'indefinite');
       anim.setAttribute('rotate', 'auto');
       anim.setAttribute('path', d);
@@ -95,7 +103,7 @@ function drawOrganicMotif(svgId, W, H, opts) {
   const defs = document.createElementNS(svgNS, 'defs');
   defs.innerHTML = `
     <marker id="${arrowId}" markerWidth="7" markerHeight="7" refX="5" refY="2.5" orient="auto">
-      <path d="M0,0 L5,2.5 L0,5 Z" fill="#1565C0"></path>
+      <path d="M0,0 L5,2.5 L0,5 Z" fill="#90CAF9"></path>
     </marker>`;
   svg.appendChild(defs);
 
