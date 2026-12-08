@@ -89,7 +89,6 @@ main { flex: 1; }
   padding: 40px 20px;
 }
 
-/* Motif derrière les boutons (Bleu clair) */
 .tracker-motif-svg {
   position: absolute; top: 0; left: 0;
   width: 100%; height: 100%;
@@ -109,7 +108,7 @@ main { flex: 1; }
 }
 .tracker-hub {
   width: 10px; height: 10px;
-  background: var(--line-tracker); /* Point central bleu vif */
+  background: var(--line-tracker); 
   border-radius: 50%;
   margin: 0 auto 20px auto;
 }
@@ -119,7 +118,6 @@ main { flex: 1; }
   width: 100%; height: 100%;
   overflow: visible; pointer-events: none;
 }
-/* LIGNES DU TRACKER (Bleu roi, bien épaisses pour ressortir) */
 .tracker-svg path.connector {
   fill: none; stroke: var(--line-tracker) !important; stroke-width: 2.5;
   opacity: 1;
@@ -147,10 +145,9 @@ main { flex: 1; }
   position: relative;
   display: flex; align-items: center; gap: 9px;
   padding: 12px 24px;
-  /* Bordure qui reprend le bleu vif du tracé */
   border: 2px solid var(--line-tracker) !important; 
-  border-radius: 8px !important; /* Bords légèrement arrondis style carte */
-  background: rgba(255, 255, 255, 0.8) !important; /* Fond blanc translucide pour cacher la ligne derrière le texte */
+  border-radius: 0px !important; /* ANGLES DROITS ICI */
+  background: rgba(255, 255, 255, 0.85) !important; 
   color: var(--text-color) !important; 
   text-decoration: none;
   font-weight: 600; font-size: 0.95rem;
@@ -158,7 +155,7 @@ main { flex: 1; }
   box-shadow: 0 4px 10px rgba(21, 101, 192, 0.1) !important;
 }
 .tracker-item:hover {
-  background: var(--line-tracker) !important; /* Se remplit du bleu vif au survol */
+  background: var(--line-tracker) !important; 
   color: #ffffff !important;
   transform: translateY(-2px);
   box-shadow: 0 8px 15px rgba(21, 101, 192, 0.3) !important;
