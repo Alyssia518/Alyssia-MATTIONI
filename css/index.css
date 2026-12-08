@@ -4,7 +4,7 @@
   --bg-color: #FFFFFF; /* Fond blanc pur */
   --text-color: #0D47A1; /* Bleu foncé pour le texte */
   --line-bg: rgba(144, 202, 249, 0.6); /* Bleu clair pour les lignes de fond */
-  --line-tracker: #1565C0; /* Bleu vif pour les lignes des boutons */
+  --line-tracker: #1565C0; /* Bleu vif pour les lignes des mots */
 }
 
 html, body {
@@ -44,12 +44,8 @@ html, body {
   z-index: 0;
 }
 .tracker-motif-svg { position: absolute; }
-
-/* Tous les traits de fond sont bleu clair */
 .bg-motif-svg path, .tracker-motif-svg path { fill: none; stroke: var(--line-bg) !important; stroke-width: 1.5; } 
 .bg-motif-svg circle, .tracker-motif-svg circle { fill: none; stroke: var(--line-bg) !important; stroke-width: 1.5; }
-
-/* Les pacmans (points animés) partout en opacité basse */
 .bg-motif-svg .is-dot, .tracker-motif-svg .is-dot { fill: var(--line-tracker) !important; stroke: none !important; opacity: 0.3 !important; }
 
 header, main, footer { position: relative; z-index: 1; }
@@ -111,14 +107,11 @@ main { flex: 1; }
   width: 100%; height: 100%;
   overflow: visible; pointer-events: none;
 }
-
-/* Les traits des boutons : bleu vif, sans flèches, avec courbes organiques */
 .tracker-svg path.connector {
   fill: none; stroke: var(--line-tracker) !important; stroke-width: 2.5;
   opacity: 1;
   stroke-linecap: round;
 }
-/* Pacmans qui voyagent sur les traits des boutons (opacité normale) */
 .tracker-svg path.connector-signal { fill: var(--text-color) !important; opacity: 0.8 !important; }
 
 .tracker {
@@ -137,30 +130,37 @@ main { flex: 1; }
 .tracker-item:nth-child(4) { margin-top: 140px; }
 .tracker-item:nth-child(5) { margin-top: 4px; }
 
-/* --- BOUTONS INTÉGRÉS (Juste le texte posé sur la map) --- */
+/* --- LES MOTS : PLUS DE BOUTONS, JUSTE DU TEXTE INTÉGRÉ --- */
 .tracker-item {
   position: relative;
-  display: flex; align-items: center; gap: 9px;
-  padding: 10px 20px;
-  border: 1.5px solid var(--line-tracker) !important; 
-  border-radius: 20px !important; /* BORDS ARRONDIS ICI */
-  background: #FFFFFF !important; /* Fond blanc pour cacher le trait derrière le texte */
+  display: inline-block;
+  padding: 0; /* Plus de padding de bouton */
+  border: none !important; /* Plus de bordure */
+  background: transparent !important; /* Plus de fond */
   color: var(--text-color) !important; 
   text-decoration: none;
-  font-weight: 600; font-size: 0.95rem;
+  font-weight: 700; 
+  font-size: 1.1rem; /* Un peu plus grand pour être lisible */
   transition: all 0.3s ease;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03) !important;
+  box-shadow: none !important; /* Plus d'ombre */
+  /* Un léger halo blanc pour que le texte reste lisible sur les lignes */
+  text-shadow: 0 0 8px rgba(255,255,255,0.9), 0 0 4px rgba(255,255,255,1);
 }
-/* On supprime les anciens petits cercles (::before) */
+
+/* Petit point d'ancrage discret avant le mot (optionnel, style "nœud de carte") */
 .tracker-item::before {
-  display: none !important;
+  content: '•';
+  color: var(--line-tracker);
+  margin-right: 6px;
+  font-size: 1.4rem;
+  line-height: 0;
+  vertical-align: middle;
 }
 
 .tracker-item:hover {
-  background: var(--line-tracker) !important; 
-  color: #ffffff !important;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 15px rgba(21, 101, 192, 0.2) !important;
+  color: var(--line-tracker) !important;
+  transform: scale(1.1) translateY(-2px); /* Effet de zoom au survol */
+  text-shadow: 0 0 12px rgba(21, 101, 192, 0.3);
 }
 
 /* ---- Footer ---- */
@@ -184,10 +184,11 @@ html { -ms-overflow-style: none; scrollbar-width: none; }
   header .logo img { height: 40px; }
   nav a { margin-left: 16px; font-size: 0.9rem; }
   
-  .tracker { flex-direction: column; align-items: center; gap: 26px; margin-top: 30px; }
+  .tracker { flex-direction: column; align-items: center; gap: 40px; margin-top: 30px; }
   .tracker-item {
-    padding: 12px 20px; font-size: 0.92rem;
-    width: 85%; max-width: 340px; justify-content: center;
+    font-size: 1.2rem;
+    width: auto; 
+    max-width: none; 
   }
   .tracker-item:nth-child(n) { margin-top: 0; }
 }
