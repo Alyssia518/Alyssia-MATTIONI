@@ -43,13 +43,12 @@ function drawTrackerConnectors() {
     const nodeRect = node.getBoundingClientRect();
     let d;
 
-    // Génération d'un chemin organique (courbe de Bézier avec bruit)
+    // Génération d'un chemin organique
     if (isMobile) {
       const nodeMidY = nodeRect.top + nodeRect.height / 2 - wrapRect.top;
       const onLeft = i % 2 === 0;
       const nodeEdgeX = onLeft ? nodeRect.left - wrapRect.left : nodeRect.right - wrapRect.left;
       
-      // Points de contrôle aléatoires pour l'effet organique
       const ctrlX1 = hubX + (onLeft ? -30 : 30) + (Math.random() - 0.5) * 40;
       const ctrlY1 = hubY + (nodeMidY - hubY) * 0.3;
       const ctrlX2 = nodeEdgeX + (onLeft ? 30 : -30) + (Math.random() - 0.5) * 40;
@@ -60,7 +59,6 @@ function drawTrackerConnectors() {
       const nodeX = nodeRect.left + nodeRect.width / 2 - wrapRect.left;
       const nodeY = nodeRect.top - wrapRect.top - 6;
       
-      // Courbe organique sur desktop
       const ctrlX1 = hubX + (nodeX - hubX) * 0.2 + (Math.random() - 0.5) * 80;
       const ctrlY1 = hubY + (nodeY - hubY) * 0.4;
       const ctrlX2 = hubX + (nodeX - hubX) * 0.8 + (Math.random() - 0.5) * 80;
@@ -72,7 +70,7 @@ function drawTrackerConnectors() {
     const path = document.createElementNS(svgNS, 'path');
     path.setAttribute('d', d);
     path.setAttribute('class', 'connector');
-    path.setAttribute('marker-end', 'url(#arrowHead)');
+    // ON A SUPPRIMÉ LE marker-end ICI
     svg.appendChild(path);
 
     if (!reduceMotion) {
@@ -103,14 +101,6 @@ function drawOrganicMotif(svgId, W, H, opts) {
   const BUBBLES = opts.bubbles;
   const convergeY = opts.convergeY;
   const convergeStrength = opts.convergeStrength;
-  const arrowId = `arrow-${svgId}`;
-
-  const defs = document.createElementNS(svgNS, 'defs');
-  defs.innerHTML = `
-    <marker id="${arrowId}" markerWidth="7" markerHeight="7" refX="5" refY="2.5" orient="auto">
-      <path d="M0,0 L5,2.5 L0,5 Z" fill="#90CAF9"></path>
-    </marker>`;
-  svg.appendChild(defs);
 
   const signalStrands = new Set();
   for (let s = 0; s < STRANDS; s++) {
@@ -142,7 +132,7 @@ function drawOrganicMotif(svgId, W, H, opts) {
     path.setAttribute('opacity', (0.85 + Math.random() * 0.15).toFixed(2));
     if (signalStrands.has(s)) {
       path.setAttribute('stroke-dasharray', '2.5 4');
-      path.setAttribute('marker-end', `url(#${arrowId})`);
+      // ON A SUPPRIMÉ LE marker-end ICI AUSSI
     }
     svg.appendChild(path);
 
@@ -150,7 +140,7 @@ function drawOrganicMotif(svgId, W, H, opts) {
       const signal = document.createElementNS(svgNS, 'path');
       signal.setAttribute('d', 'M0,0 L1.9,-2.3 A3,3 0 1,0 1.9,2.3 Z');
       signal.setAttribute('class', 'is-dot');
-      signal.setAttribute('opacity', '0.85');
+      signal.setAttribute('opacity', '0.4'); // Opacité basse sur le fond
       const anim = document.createElementNS(svgNS, 'animateMotion');
       anim.setAttribute('dur', `${3.5 + Math.random()}s`);
       anim.setAttribute('repeatCount', 'indefinite');
@@ -181,7 +171,7 @@ function drawOrganicMotif(svgId, W, H, opts) {
       const pac = document.createElementNS(svgNS, 'path');
       pac.setAttribute('d', `M${cx.toFixed(1)},${cy.toFixed(1)} L${p1x.toFixed(1)},${p1y.toFixed(1)} A${r.toFixed(1)},${r.toFixed(1)} 0 1,0 ${p2x.toFixed(1)},${p2y.toFixed(1)} Z`);
       pac.setAttribute('class', 'is-dot');
-      pac.setAttribute('opacity', (0.88 + Math.random() * 0.12).toFixed(2));
+      pac.setAttribute('opacity', '0.3'); // Opacité basse
       svg.appendChild(pac);
       continue;
     }
@@ -191,7 +181,7 @@ function drawOrganicMotif(svgId, W, H, opts) {
     circle.setAttribute('cy', cy.toFixed(1));
     circle.setAttribute('r', r.toFixed(1));
     circle.setAttribute('stroke-width', isDot ? '0' : (0.55 + Math.random() * 0.3).toFixed(2));
-    circle.setAttribute('opacity', (0.8 + Math.random() * 0.2).toFixed(2));
+    circle.setAttribute('opacity', '0.3'); // Opacité basse
     if (isDot) circle.setAttribute('class', 'is-dot');
     svg.appendChild(circle);
 
@@ -201,7 +191,7 @@ function drawOrganicMotif(svgId, W, H, opts) {
       inner.setAttribute('cy', cy.toFixed(1));
       inner.setAttribute('r', (r * 0.55).toFixed(1));
       inner.setAttribute('stroke-width', '0.5');
-      inner.setAttribute('opacity', '0.85');
+      inner.setAttribute('opacity', '0.3');
       svg.appendChild(inner);
     }
   }
