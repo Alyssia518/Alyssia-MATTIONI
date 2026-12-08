@@ -1,12 +1,12 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 :root {
-  --bg-color: #EAF2F8; /* Fond bleu très clair */
-  --text-color: #002B49; /* Bleu nuit pour le texte */
-  --line-color-bg: #A2C8E6; /* Bleu clair pour les lignes de fond */
-  --line-color-tracker: #4A90E2; /* Bleu moyen pour le tracker */
-  --btn-bg: rgba(255, 255, 255, 0.45); /* Fond des boutons (effet verre) */
-  --btn-border: #4A90E2; /* Bordure bleue des boutons */
+  --bg-color: #EBF3F9; /* Fond bleu très clair et propre */
+  --text-color: #0D47A1; /* Bleu très foncé pour le texte */
+  --line-bg: rgba(100, 181, 246, 0.4); /* Lignes de fond BIEN VISIBLES (bleu clair) */
+  --line-tracker: #1976D2; /* Lignes du tracker BIEN VISIBLES (bleu moyen) */
+  --btn-bg: rgba(255, 255, 255, 0.35); /* Fond des boutons semi-transparent */
+  --btn-border: #42A5F5; /* Bordure bleue */
 }
 
 html, body {
@@ -38,17 +38,17 @@ html, body {
 }
 .main-content.show { display: flex; }
 
-/* ---- DESSIN ANIMÉ DE FOND (Bien visible) ---- */
+/* ---- DESSIN ANIMÉ DE FOND ---- */
 .bg-motif-svg {
   position: fixed; top: 0; left: 0;
   width: 100%; height: 100%;
   pointer-events: none;
   z-index: 0;
 }
-/* Les lignes de fond sont maintenant bien visibles */
-.bg-motif-svg path { fill: none; stroke: var(--line-color-bg) !important; } 
-.bg-motif-svg circle { fill: none; stroke: var(--line-color-bg) !important; }
-.bg-motif-svg .is-dot { fill: var(--line-color-tracker) !important; stroke: none !important; opacity: 0.6; }
+/* LIGNES DE FOND BIEN VISIBLES */
+.bg-motif-svg path { fill: none; stroke: var(--line-bg) !important; stroke-width: 1.5; } 
+.bg-motif-svg circle { fill: none; stroke: var(--line-bg) !important; stroke-width: 1.5; }
+.bg-motif-svg .is-dot { fill: var(--line-tracker) !important; stroke: none !important; }
 
 header, main, footer {
   position: relative;
@@ -77,7 +77,7 @@ nav a {
   font-weight: 500;
   transition: color 0.3s ease;
 }
-nav a:hover { color: var(--line-color-tracker); }
+nav a:hover { color: var(--line-tracker); }
 
 /* ---- Section Tracker ---- */
 main { flex: 1; }
@@ -92,16 +92,16 @@ main { flex: 1; }
   padding: 40px 20px;
 }
 
-/* Motif derrière les boutons (plus visible) */
 .tracker-motif-svg {
   position: absolute; top: 0; left: 0;
   width: 100%; height: 100%;
   pointer-events: none;
   z-index: 0;
 }
-.tracker-motif-svg path { fill: none; stroke: var(--line-color-tracker) !important; opacity: 0.4; }
-.tracker-motif-svg circle { fill: none; stroke: var(--line-color-tracker) !important; opacity: 0.4; }
-.tracker-motif-svg .is-dot { fill: var(--text-color) !important; stroke: none !important; opacity: 0.6; }
+/* MOTIF DERRIÈRE LES BOUTONS BIEN VISIBLE */
+.tracker-motif-svg path { fill: none; stroke: var(--line-bg) !important; stroke-width: 1.5; }
+.tracker-motif-svg circle { fill: none; stroke: var(--line-bg) !important; stroke-width: 1.5; }
+.tracker-motif-svg .is-dot { fill: var(--line-tracker) !important; stroke: none !important; }
 
 .tracker-wrap {
   position: relative;
@@ -111,8 +111,8 @@ main { flex: 1; }
   z-index: 2;
 }
 .tracker-hub {
-  width: 8px; height: 8px;
-  background: var(--text-color);
+  width: 10px; height: 10px;
+  background: var(--line-tracker);
   border-radius: 50%;
   margin: 0 auto 20px auto;
 }
@@ -121,12 +121,12 @@ main { flex: 1; }
   width: 100%; height: 100%;
   overflow: visible; pointer-events: none;
 }
-/* Lignes du tracker bien visibles */
+/* LIGNES DU TRACKER BIEN VISIBLES */
 .tracker-svg path.connector {
-  fill: none; stroke: var(--line-color-tracker) !important; stroke-width: 1.5;
-  stroke-dasharray: 4 6; opacity: 0.7;
+  fill: none; stroke: var(--line-tracker) !important; stroke-width: 2;
+  stroke-dasharray: 4 6; opacity: 1;
 }
-.tracker-svg path.connector-signal { fill: var(--text-color) !important; opacity: 0.9; }
+.tracker-svg path.connector-signal { fill: var(--text-color) !important; opacity: 1; }
 
 .tracker {
   position: relative;
@@ -144,37 +144,37 @@ main { flex: 1; }
 .tracker-item:nth-child(4) { margin-top: 140px; }
 .tracker-item:nth-child(5) { margin-top: 4px; }
 
-/* --- LES BOUTONS INCRUSTÉS DANS LE DÉCOR --- */
+/* --- LES BOUTONS INCRUSTÉS (EFFET VERRE DÉPOLI BLEU) --- */
 .tracker-item {
   position: relative;
   display: flex; align-items: center; gap: 9px;
   padding: 14px 28px;
   border: 1.5px solid var(--btn-border) !important; 
   border-radius: 30px !important; 
-  background: var(--btn-bg) !important; /* Semi-transparent */
-  backdrop-filter: blur(6px); /* Floute légèrement les lignes derrière */
-  -webkit-backdrop-filter: blur(6px);
+  background: var(--btn-bg) !important; 
+  backdrop-filter: blur(8px); /* Floute les lignes derrière le bouton */
+  -webkit-backdrop-filter: blur(8px);
   color: var(--text-color) !important; 
   text-decoration: none;
   font-weight: 600; font-size: 0.95rem;
-  transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
-  box-shadow: 0 4px 15px rgba(74, 144, 226, 0.1) !important;
+  transition: all 0.4s ease;
+  box-shadow: 0 4px 15px rgba(66, 165, 245, 0.15) !important;
 }
 .tracker-item::before {
   content: ''; position: absolute; top: -6px; left: 50%;
-  transform: translateX(-50%); width: 6px; height: 6px;
+  transform: translateX(-50%); width: 8px; height: 8px;
   background: var(--btn-border); border: 2px solid var(--bg-color); border-radius: 50%;
   transition: all 0.3s ease;
 }
 .tracker-item:hover {
-  background: linear-gradient(135deg, #4A90E2, #003B73) !important; /* Dégradé de bleus au survol */
+  background: linear-gradient(135deg, #42A5F5, #1565C0) !important; /* Dégradé de bleus au survol */
   color: #ffffff !important;
   border-color: transparent !important;
   transform: translateY(-4px) scale(1.02);
-  box-shadow: 0 12px 25px rgba(0, 59, 115, 0.3) !important;
+  box-shadow: 0 10px 20px rgba(21, 101, 192, 0.3) !important;
 }
 .tracker-item:hover::before { 
-  background: var(--text-color); 
+  background: #1565C0; 
   border-color: var(--bg-color); 
 }
 
@@ -192,7 +192,7 @@ footer {
   margin-bottom: 10px;
 }
 .footer-content a { color: var(--text-color); text-decoration: none; transition: color 0.2s; }
-.footer-content a:hover { color: var(--line-color-tracker); }
+.footer-content a:hover { color: var(--line-tracker); }
 
 ::-webkit-scrollbar { display: none; }
 html { -ms-overflow-style: none; scrollbar-width: none; }
