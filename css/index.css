@@ -1,25 +1,18 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
-:root {
-  --bg-color: #F2F7FC; /* Fond très clair */
-  --text-color: #0D47A1; /* Bleu foncé pour le texte */
-  --line-bg: rgba(144, 202, 249, 0.5); /* Bleu clair (les lignes du fond) */
-  --line-tracker: #1565C0; /* Bleu vif (le tracé qui mène aux boutons) */
-}
-
 html, body {
   height: 100%;
   font-family: 'Montserrat', sans-serif;
-  background: var(--bg-color) !important;
+  background: #FF0000 !important; /* FOND ROUGE POUR LE TEST */
   overflow-x: hidden;
-  color: var(--text-color);
+  color: #000000;
 }
 
 /* ---- Écran de chargement ---- */
 .loading-container {
   position: fixed; top: 0; left: 0; width: 100%; height: 100%;
   display: flex; justify-content: center; align-items: center;
-  background: var(--bg-color); z-index: 1000; 
+  background: #FF0000; z-index: 1000; 
   transition: opacity 0.5s ease-out;
 }
 .loading-container.fade-out { opacity: 0; }
@@ -36,21 +29,18 @@ html, body {
 }
 .main-content.show { display: flex; }
 
-/* ---- DESSIN ANIMÉ DE FOND (Bleu clair) ---- */
+/* ---- DESSIN ANIMÉ DE FOND ---- */
 .bg-motif-svg {
   position: fixed; top: 0; left: 0;
   width: 100%; height: 100%;
   pointer-events: none;
   z-index: 0;
 }
-.bg-motif-svg path { fill: none; stroke: var(--line-bg) !important; stroke-width: 1.5; } 
-.bg-motif-svg circle { fill: none; stroke: var(--line-bg) !important; stroke-width: 1.5; }
-.bg-motif-svg .is-dot { fill: var(--line-bg) !important; stroke: none !important; }
+.bg-motif-svg path { fill: none; stroke: #FFFFFF !important; stroke-width: 2; } 
+.bg-motif-svg circle { fill: none; stroke: #FFFFFF !important; stroke-width: 2; }
+.bg-motif-svg .is-dot { fill: #FFFFFF !important; stroke: none !important; }
 
-header, main, footer {
-  position: relative;
-  z-index: 1;
-}
+header, main, footer { position: relative; z-index: 1; }
 
 /* ---- Header ---- */
 header {
@@ -68,13 +58,12 @@ header .logo img { height: 50px; width: auto; display: block; }
 .logo a { display: inline-block; outline: none; border: none; }
 
 nav a {
-  color: var(--text-color);
+  color: #000000;
   margin-left: 30px;
   text-decoration: none;
-  font-weight: 500;
-  transition: color 0.3s ease;
+  font-weight: 700;
 }
-nav a:hover { color: var(--line-tracker); }
+nav a:hover { color: #FFFFFF; }
 
 /* ---- Section Tracker ---- */
 main { flex: 1; }
@@ -95,9 +84,9 @@ main { flex: 1; }
   pointer-events: none;
   z-index: 0;
 }
-.tracker-motif-svg path { fill: none; stroke: var(--line-bg) !important; stroke-width: 1.5; }
-.tracker-motif-svg circle { fill: none; stroke: var(--line-bg) !important; stroke-width: 1.5; }
-.tracker-motif-svg .is-dot { fill: var(--line-bg) !important; stroke: none !important; }
+.tracker-motif-svg path { fill: none; stroke: #FFFFFF !important; stroke-width: 2; }
+.tracker-motif-svg circle { fill: none; stroke: #FFFFFF !important; stroke-width: 2; }
+.tracker-motif-svg .is-dot { fill: #FFFFFF !important; stroke: none !important; }
 
 .tracker-wrap {
   position: relative;
@@ -108,7 +97,7 @@ main { flex: 1; }
 }
 .tracker-hub {
   width: 10px; height: 10px;
-  background: var(--line-tracker); 
+  background: #000000; 
   border-radius: 50%;
   margin: 0 auto 20px auto;
 }
@@ -119,10 +108,10 @@ main { flex: 1; }
   overflow: visible; pointer-events: none;
 }
 .tracker-svg path.connector {
-  fill: none; stroke: var(--line-tracker) !important; stroke-width: 2.5;
+  fill: none; stroke: #FFFF00 !important; stroke-width: 4; /* LIGNES JAUNES */
   opacity: 1;
 }
-.tracker-svg path.connector-signal { fill: var(--text-color) !important; opacity: 1; }
+.tracker-svg path.connector-signal { fill: #000000 !important; opacity: 1; }
 
 .tracker {
   position: relative;
@@ -140,25 +129,21 @@ main { flex: 1; }
 .tracker-item:nth-child(4) { margin-top: 140px; }
 .tracker-item:nth-child(5) { margin-top: 4px; }
 
-/* --- LES BOUTONS INCRUSTÉS DANS LA MAP --- */
+/* --- LES BOUTONS JAUNES AVEC ANGLES DROITS POUR LE TEST --- */
 .tracker-item {
   position: relative;
   display: flex; align-items: center; gap: 9px;
   padding: 12px 24px;
-  border: 2px solid var(--line-tracker) !important; 
-  border-radius: 0px !important; /* ANGLES DROITS ICI */
-  background: rgba(255, 255, 255, 0.85) !important; 
-  color: var(--text-color) !important; 
+  border: 4px solid #FFFF00 !important; /* BORDURE JAUNE */
+  border-radius: 0px !important; /* ANGLES DROITS */
+  background: #FFFF00 !important; /* FOND JAUNE */
+  color: #000000 !important; /* TEXTE NOIR */
   text-decoration: none;
-  font-weight: 600; font-size: 0.95rem;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 10px rgba(21, 101, 192, 0.1) !important;
+  font-weight: 700; font-size: 1rem;
 }
 .tracker-item:hover {
-  background: var(--line-tracker) !important; 
-  color: #ffffff !important;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 15px rgba(21, 101, 192, 0.3) !important;
+  background: #FFFFFF !important; 
+  color: #FF0000 !important;
 }
 
 /* ---- Footer ---- */
@@ -167,28 +152,11 @@ footer {
   padding: 40px 0 20px 0;
   text-align: center;
   font-size: 0.9rem;
-  color: var(--text-color);
-  font-weight: 500;
+  color: #000000;
+  font-weight: 700;
 }
-.footer-content {
-  display: flex; justify-content: center; gap: 15px;
-  margin-bottom: 10px;
-}
-.footer-content a { color: var(--text-color); text-decoration: none; transition: color 0.2s; }
-.footer-content a:hover { color: var(--line-tracker); }
+.footer-content { display: flex; justify-content: center; gap: 15px; margin-bottom: 10px; }
+.footer-content a { color: #000000; text-decoration: none; }
 
 ::-webkit-scrollbar { display: none; }
 html { -ms-overflow-style: none; scrollbar-width: none; }
-
-@media (max-width: 768px) {
-  header { padding: 15px 20px; height: 70px; }
-  header .logo img { height: 40px; }
-  nav a { margin-left: 16px; font-size: 0.9rem; }
-  
-  .tracker { flex-direction: column; align-items: center; gap: 26px; margin-top: 30px; }
-  .tracker-item {
-    padding: 15px 20px; font-size: 0.92rem;
-    width: 85%; max-width: 340px; justify-content: center;
-  }
-  .tracker-item:nth-child(n) { margin-top: 0; }
-}
