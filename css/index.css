@@ -1,17 +1,17 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 :root {
-  --bg-color: #F4F8FB; /* Fond très légèrement bleuté, doux */
-  --primary-blue: #003B5C; /* Bleu profond pour le texte */
-  --accent-blue: #0077B6; /* Bleu vif pour les survols */
-  --glass-bg: rgba(255, 255, 255, 0.4); /* Effet de verre pour les boutons */
-  --glass-border: rgba(0, 119, 182, 0.2); /* Bordure fine bleutée */
+  --bg-color: #E8F0F8; /* Fond bleu très doux pour faire ressortir les boutons */
+  --primary-blue: #003B5C; /* Bleu foncé pour le texte */
+  --accent-blue: #0077B6; /* Bleu vif pour le survol */
+  --glass-bg: rgba(255, 255, 255, 0.5); /* Effet verre */
+  --glass-border: rgba(0, 119, 182, 0.2);
 }
 
 html, body {
   height: 100%;
   font-family: 'Montserrat', sans-serif;
-  background: var(--bg-color);
+  background: var(--bg-color) !important;
   overflow-x: hidden;
   color: var(--primary-blue);
 }
@@ -32,7 +32,7 @@ html, body {
 /* ---- Contenu principal ---- */
 .main-content {
   display: none; min-height: 100vh;
-  background: var(--bg-color); 
+  background: transparent; 
   position: relative;
   flex-direction: column;
 }
@@ -45,10 +45,9 @@ html, body {
   pointer-events: none;
   z-index: 0;
 }
-/* On force les lignes à être bleues */
-.bg-motif-svg path { fill: none; stroke: rgba(0, 119, 182, 0.15); } 
-.bg-motif-svg circle { fill: none; stroke: rgba(0, 119, 182, 0.15); }
-.bg-motif-svg .is-dot { fill: rgba(0, 59, 92, 0.3); stroke: none; }
+.bg-motif-svg path { fill: none; stroke: rgba(0, 119, 182, 0.15) !important; } 
+.bg-motif-svg circle { fill: none; stroke: rgba(0, 119, 182, 0.15) !important; }
+.bg-motif-svg .is-dot { fill: rgba(0, 59, 92, 0.3) !important; stroke: none !important; }
 
 header, main, footer {
   position: relative;
@@ -92,16 +91,15 @@ main { flex: 1; }
   padding: 40px 20px;
 }
 
-/* Le motif derrière les boutons */
 .tracker-motif-svg {
   position: absolute; top: 0; left: 0;
   width: 100%; height: 100%;
   pointer-events: none;
   z-index: 0;
 }
-.tracker-motif-svg path { fill: none; stroke: rgba(0, 119, 182, 0.1); opacity: 1; }
-.tracker-motif-svg circle { fill: none; stroke: rgba(0, 119, 182, 0.1); opacity: 1; }
-.tracker-motif-svg .is-dot { fill: rgba(0, 59, 92, 0.2); stroke: none; opacity: 1; }
+.tracker-motif-svg path { fill: none; stroke: rgba(0, 119, 182, 0.1) !important; }
+.tracker-motif-svg circle { fill: none; stroke: rgba(0, 119, 182, 0.1) !important; }
+.tracker-motif-svg .is-dot { fill: rgba(0, 59, 92, 0.2) !important; stroke: none !important; }
 
 .tracker-wrap {
   position: relative;
@@ -122,10 +120,10 @@ main { flex: 1; }
   overflow: visible; pointer-events: none;
 }
 .tracker-svg path.connector {
-  fill: none; stroke: var(--accent-blue); stroke-width: 1; /* Lignes bleues */
-  stroke-dasharray: 3 5; opacity: 0.4;
+  fill: none; stroke: var(--accent-blue) !important; stroke-width: 1.2;
+  stroke-dasharray: 3 5; opacity: 0.6;
 }
-.tracker-svg path.connector-signal { fill: var(--primary-blue); opacity: 0.8; }
+.tracker-svg path.connector-signal { fill: var(--primary-blue) !important; opacity: 0.8; }
 
 .tracker {
   position: relative;
@@ -148,16 +146,16 @@ main { flex: 1; }
   position: relative;
   display: flex; align-items: center; gap: 9px;
   padding: 14px 24px;
-  border: 1px solid var(--glass-border); /* Bordure fine bleutée */
-  border-radius: 30px; /* Bords très arrondis pour un côté doux */
-  background: var(--glass-bg); /* Fond translucide */
-  backdrop-filter: blur(8px); /* Effet de flou derrière le bouton */
+  border: 1px solid var(--glass-border) !important; 
+  border-radius: 30px !important; 
+  background: var(--glass-bg) !important; 
+  backdrop-filter: blur(8px); 
   -webkit-backdrop-filter: blur(8px);
-  color: var(--primary-blue); /* Texte bleu foncé */
+  color: var(--primary-blue) !important; 
   text-decoration: none;
   font-weight: 500; font-size: 0.95rem;
   transition: all 0.3s ease;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02); /* Ombre très légère */
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03) !important; 
 }
 .tracker-item::before {
   content: ''; position: absolute; top: -5px; left: 50%;
@@ -166,10 +164,10 @@ main { flex: 1; }
   transition: all 0.3s ease;
 }
 .tracker-item:hover {
-  background: var(--primary-blue); /* Au survol, le bouton se remplit de bleu foncé */
-  color: #ffffff;
+  background: var(--primary-blue) !important; 
+  color: #ffffff !important;
   transform: translateY(-3px);
-  box-shadow: 0 8px 20px rgba(0, 59, 92, 0.15);
+  box-shadow: 0 8px 20px rgba(0, 59, 92, 0.15) !important;
 }
 .tracker-item:hover::before { 
   background: var(--primary-blue); 
