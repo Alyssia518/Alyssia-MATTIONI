@@ -1,9 +1,12 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 :root {
-  --bg-color: #F7F9FC; /* Blanc très légèrement bleuté, très propre */
-  --navy: #002337; /* Le bleu foncé de ton design original */
-  --blue-accent: #0077B6; /* Bleu moyen pour les touches de couleur */
+  --bg-color: #EAF2F8; /* Fond bleu très clair */
+  --text-color: #002B49; /* Bleu nuit pour le texte */
+  --line-color-bg: #A2C8E6; /* Bleu clair pour les lignes de fond */
+  --line-color-tracker: #4A90E2; /* Bleu moyen pour le tracker */
+  --btn-bg: rgba(255, 255, 255, 0.45); /* Fond des boutons (effet verre) */
+  --btn-border: #4A90E2; /* Bordure bleue des boutons */
 }
 
 html, body {
@@ -11,7 +14,7 @@ html, body {
   font-family: 'Montserrat', sans-serif;
   background: var(--bg-color) !important;
   overflow-x: hidden;
-  color: var(--navy);
+  color: var(--text-color);
 }
 
 /* ---- Écran de chargement ---- */
@@ -35,16 +38,17 @@ html, body {
 }
 .main-content.show { display: flex; }
 
-/* ---- DESSIN ANIMÉ DE FOND ---- */
+/* ---- DESSIN ANIMÉ DE FOND (Bien visible) ---- */
 .bg-motif-svg {
   position: fixed; top: 0; left: 0;
   width: 100%; height: 100%;
   pointer-events: none;
   z-index: 0;
 }
-.bg-motif-svg path { fill: none; stroke: rgba(0, 35, 55, 0.08) !important; } 
-.bg-motif-svg circle { fill: none; stroke: rgba(0, 35, 55, 0.08) !important; }
-.bg-motif-svg .is-dot { fill: var(--blue-accent) !important; stroke: none !important; opacity: 0.5; }
+/* Les lignes de fond sont maintenant bien visibles */
+.bg-motif-svg path { fill: none; stroke: var(--line-color-bg) !important; } 
+.bg-motif-svg circle { fill: none; stroke: var(--line-color-bg) !important; }
+.bg-motif-svg .is-dot { fill: var(--line-color-tracker) !important; stroke: none !important; opacity: 0.6; }
 
 header, main, footer {
   position: relative;
@@ -67,13 +71,13 @@ header .logo img { height: 50px; width: auto; display: block; }
 .logo a { display: inline-block; outline: none; border: none; }
 
 nav a {
-  color: var(--navy);
+  color: var(--text-color);
   margin-left: 30px;
   text-decoration: none;
   font-weight: 500;
   transition: color 0.3s ease;
 }
-nav a:hover { color: var(--blue-accent); }
+nav a:hover { color: var(--line-color-tracker); }
 
 /* ---- Section Tracker ---- */
 main { flex: 1; }
@@ -88,15 +92,16 @@ main { flex: 1; }
   padding: 40px 20px;
 }
 
+/* Motif derrière les boutons (plus visible) */
 .tracker-motif-svg {
   position: absolute; top: 0; left: 0;
   width: 100%; height: 100%;
   pointer-events: none;
   z-index: 0;
 }
-.tracker-motif-svg path { fill: none; stroke: rgba(0, 35, 55, 0.06) !important; }
-.tracker-motif-svg circle { fill: none; stroke: rgba(0, 35, 55, 0.06) !important; }
-.tracker-motif-svg .is-dot { fill: var(--blue-accent) !important; stroke: none !important; opacity: 0.4; }
+.tracker-motif-svg path { fill: none; stroke: var(--line-color-tracker) !important; opacity: 0.4; }
+.tracker-motif-svg circle { fill: none; stroke: var(--line-color-tracker) !important; opacity: 0.4; }
+.tracker-motif-svg .is-dot { fill: var(--text-color) !important; stroke: none !important; opacity: 0.6; }
 
 .tracker-wrap {
   position: relative;
@@ -107,7 +112,7 @@ main { flex: 1; }
 }
 .tracker-hub {
   width: 8px; height: 8px;
-  background: var(--navy);
+  background: var(--text-color);
   border-radius: 50%;
   margin: 0 auto 20px auto;
 }
@@ -116,11 +121,12 @@ main { flex: 1; }
   width: 100%; height: 100%;
   overflow: visible; pointer-events: none;
 }
+/* Lignes du tracker bien visibles */
 .tracker-svg path.connector {
-  fill: none; stroke: var(--navy) !important; stroke-width: 1;
-  stroke-dasharray: 3 5; opacity: 0.3;
+  fill: none; stroke: var(--line-color-tracker) !important; stroke-width: 1.5;
+  stroke-dasharray: 4 6; opacity: 0.7;
 }
-.tracker-svg path.connector-signal { fill: var(--blue-accent) !important; opacity: 0.8; }
+.tracker-svg path.connector-signal { fill: var(--text-color) !important; opacity: 0.9; }
 
 .tracker {
   position: relative;
@@ -138,33 +144,37 @@ main { flex: 1; }
 .tracker-item:nth-child(4) { margin-top: 140px; }
 .tracker-item:nth-child(5) { margin-top: 4px; }
 
-/* --- LES BOUTONS ÉLÉGANTS (Qui se fondent dans le fond) --- */
+/* --- LES BOUTONS INCRUSTÉS DANS LE DÉCOR --- */
 .tracker-item {
   position: relative;
   display: flex; align-items: center; gap: 9px;
   padding: 14px 28px;
-  border: 1.5px solid var(--navy) !important; /* Fine bordure bleue */
-  border-radius: 50px !important; /* Bords très arrondis */
-  background: transparent !important; /* Fond transparent, se fond dans la page */
-  color: var(--navy) !important; 
+  border: 1.5px solid var(--btn-border) !important; 
+  border-radius: 30px !important; 
+  background: var(--btn-bg) !important; /* Semi-transparent */
+  backdrop-filter: blur(6px); /* Floute légèrement les lignes derrière */
+  -webkit-backdrop-filter: blur(6px);
+  color: var(--text-color) !important; 
   text-decoration: none;
   font-weight: 600; font-size: 0.95rem;
-  transition: all 0.3s ease;
+  transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+  box-shadow: 0 4px 15px rgba(74, 144, 226, 0.1) !important;
 }
 .tracker-item::before {
   content: ''; position: absolute; top: -6px; left: 50%;
   transform: translateX(-50%); width: 6px; height: 6px;
-  background: var(--navy); border: 2px solid var(--bg-color); border-radius: 50%;
+  background: var(--btn-border); border: 2px solid var(--bg-color); border-radius: 50%;
   transition: all 0.3s ease;
 }
 .tracker-item:hover {
-  background: var(--navy) !important; /* Au survol, se remplit de bleu foncé */
-  color: #ffffff !important; /* Texte en blanc */
-  transform: translateY(-3px);
-  box-shadow: 0 10px 20px rgba(0, 35, 55, 0.15) !important;
+  background: linear-gradient(135deg, #4A90E2, #003B73) !important; /* Dégradé de bleus au survol */
+  color: #ffffff !important;
+  border-color: transparent !important;
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 12px 25px rgba(0, 59, 115, 0.3) !important;
 }
 .tracker-item:hover::before { 
-  background: var(--blue-accent); 
+  background: var(--text-color); 
   border-color: var(--bg-color); 
 }
 
@@ -174,15 +184,15 @@ footer {
   padding: 40px 0 20px 0;
   text-align: center;
   font-size: 0.9rem;
-  color: var(--navy);
+  color: var(--text-color);
   font-weight: 500;
 }
 .footer-content {
   display: flex; justify-content: center; gap: 15px;
   margin-bottom: 10px;
 }
-.footer-content a { color: var(--navy); text-decoration: none; transition: color 0.2s; }
-.footer-content a:hover { color: var(--blue-accent); }
+.footer-content a { color: var(--text-color); text-decoration: none; transition: color 0.2s; }
+.footer-content a:hover { color: var(--line-color-tracker); }
 
 ::-webkit-scrollbar { display: none; }
 html { -ms-overflow-style: none; scrollbar-width: none; }
