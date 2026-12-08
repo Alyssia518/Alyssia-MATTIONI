@@ -1,12 +1,10 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 :root {
-  --bg-color: #EBF3F9; /* Fond bleu très clair et propre */
-  --text-color: #0D47A1; /* Bleu très foncé pour le texte */
-  --line-bg: rgba(100, 181, 246, 0.4); /* Lignes de fond BIEN VISIBLES (bleu clair) */
-  --line-tracker: #1976D2; /* Lignes du tracker BIEN VISIBLES (bleu moyen) */
-  --btn-bg: rgba(255, 255, 255, 0.35); /* Fond des boutons semi-transparent */
-  --btn-border: #42A5F5; /* Bordure bleue */
+  --bg-color: #F2F7FC; /* Fond très clair */
+  --text-color: #0D47A1; /* Bleu foncé pour le texte */
+  --line-bg: rgba(144, 202, 249, 0.5); /* Bleu clair (les lignes du fond) */
+  --line-tracker: #1565C0; /* Bleu vif (le tracé qui mène aux boutons) */
 }
 
 html, body {
@@ -38,17 +36,16 @@ html, body {
 }
 .main-content.show { display: flex; }
 
-/* ---- DESSIN ANIMÉ DE FOND ---- */
+/* ---- DESSIN ANIMÉ DE FOND (Bleu clair) ---- */
 .bg-motif-svg {
   position: fixed; top: 0; left: 0;
   width: 100%; height: 100%;
   pointer-events: none;
   z-index: 0;
 }
-/* LIGNES DE FOND BIEN VISIBLES */
 .bg-motif-svg path { fill: none; stroke: var(--line-bg) !important; stroke-width: 1.5; } 
 .bg-motif-svg circle { fill: none; stroke: var(--line-bg) !important; stroke-width: 1.5; }
-.bg-motif-svg .is-dot { fill: var(--line-tracker) !important; stroke: none !important; }
+.bg-motif-svg .is-dot { fill: var(--line-bg) !important; stroke: none !important; }
 
 header, main, footer {
   position: relative;
@@ -92,16 +89,16 @@ main { flex: 1; }
   padding: 40px 20px;
 }
 
+/* Motif derrière les boutons (Bleu clair) */
 .tracker-motif-svg {
   position: absolute; top: 0; left: 0;
   width: 100%; height: 100%;
   pointer-events: none;
   z-index: 0;
 }
-/* MOTIF DERRIÈRE LES BOUTONS BIEN VISIBLE */
 .tracker-motif-svg path { fill: none; stroke: var(--line-bg) !important; stroke-width: 1.5; }
 .tracker-motif-svg circle { fill: none; stroke: var(--line-bg) !important; stroke-width: 1.5; }
-.tracker-motif-svg .is-dot { fill: var(--line-tracker) !important; stroke: none !important; }
+.tracker-motif-svg .is-dot { fill: var(--line-bg) !important; stroke: none !important; }
 
 .tracker-wrap {
   position: relative;
@@ -112,19 +109,20 @@ main { flex: 1; }
 }
 .tracker-hub {
   width: 10px; height: 10px;
-  background: var(--line-tracker);
+  background: var(--line-tracker); /* Point central bleu vif */
   border-radius: 50%;
   margin: 0 auto 20px auto;
 }
+
 .tracker-svg {
   position: absolute; top: 0; left: 0;
   width: 100%; height: 100%;
   overflow: visible; pointer-events: none;
 }
-/* LIGNES DU TRACKER BIEN VISIBLES */
+/* LIGNES DU TRACKER (Bleu roi, bien épaisses pour ressortir) */
 .tracker-svg path.connector {
-  fill: none; stroke: var(--line-tracker) !important; stroke-width: 2;
-  stroke-dasharray: 4 6; opacity: 1;
+  fill: none; stroke: var(--line-tracker) !important; stroke-width: 2.5;
+  opacity: 1;
 }
 .tracker-svg path.connector-signal { fill: var(--text-color) !important; opacity: 1; }
 
@@ -144,38 +142,26 @@ main { flex: 1; }
 .tracker-item:nth-child(4) { margin-top: 140px; }
 .tracker-item:nth-child(5) { margin-top: 4px; }
 
-/* --- LES BOUTONS INCRUSTÉS (EFFET VERRE DÉPOLI BLEU) --- */
+/* --- LES BOUTONS INCRUSTÉS DANS LA MAP --- */
 .tracker-item {
   position: relative;
   display: flex; align-items: center; gap: 9px;
-  padding: 14px 28px;
-  border: 1.5px solid var(--btn-border) !important; 
-  border-radius: 30px !important; 
-  background: var(--btn-bg) !important; 
-  backdrop-filter: blur(8px); /* Floute les lignes derrière le bouton */
-  -webkit-backdrop-filter: blur(8px);
+  padding: 12px 24px;
+  /* Bordure qui reprend le bleu vif du tracé */
+  border: 2px solid var(--line-tracker) !important; 
+  border-radius: 8px !important; /* Bords légèrement arrondis style carte */
+  background: rgba(255, 255, 255, 0.8) !important; /* Fond blanc translucide pour cacher la ligne derrière le texte */
   color: var(--text-color) !important; 
   text-decoration: none;
   font-weight: 600; font-size: 0.95rem;
-  transition: all 0.4s ease;
-  box-shadow: 0 4px 15px rgba(66, 165, 245, 0.15) !important;
-}
-.tracker-item::before {
-  content: ''; position: absolute; top: -6px; left: 50%;
-  transform: translateX(-50%); width: 8px; height: 8px;
-  background: var(--btn-border); border: 2px solid var(--bg-color); border-radius: 50%;
   transition: all 0.3s ease;
+  box-shadow: 0 4px 10px rgba(21, 101, 192, 0.1) !important;
 }
 .tracker-item:hover {
-  background: linear-gradient(135deg, #42A5F5, #1565C0) !important; /* Dégradé de bleus au survol */
+  background: var(--line-tracker) !important; /* Se remplit du bleu vif au survol */
   color: #ffffff !important;
-  border-color: transparent !important;
-  transform: translateY(-4px) scale(1.02);
-  box-shadow: 0 10px 20px rgba(21, 101, 192, 0.3) !important;
-}
-.tracker-item:hover::before { 
-  background: #1565C0; 
-  border-color: var(--bg-color); 
+  transform: translateY(-2px);
+  box-shadow: 0 8px 15px rgba(21, 101, 192, 0.3) !important;
 }
 
 /* ---- Footer ---- */
