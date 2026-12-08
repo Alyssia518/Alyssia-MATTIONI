@@ -43,7 +43,6 @@ function drawTrackerConnectors() {
     const nodeRect = node.getBoundingClientRect();
     let d;
 
-    // Génération d'un chemin organique
     if (isMobile) {
       const nodeMidY = nodeRect.top + nodeRect.height / 2 - wrapRect.top;
       const onLeft = i % 2 === 0;
@@ -70,7 +69,6 @@ function drawTrackerConnectors() {
     const path = document.createElementNS(svgNS, 'path');
     path.setAttribute('d', d);
     path.setAttribute('class', 'connector');
-    // ON A SUPPRIMÉ LE marker-end ICI
     svg.appendChild(path);
 
     if (!reduceMotion) {
@@ -132,7 +130,6 @@ function drawOrganicMotif(svgId, W, H, opts) {
     path.setAttribute('opacity', (0.85 + Math.random() * 0.15).toFixed(2));
     if (signalStrands.has(s)) {
       path.setAttribute('stroke-dasharray', '2.5 4');
-      // ON A SUPPRIMÉ LE marker-end ICI AUSSI
     }
     svg.appendChild(path);
 
@@ -140,7 +137,7 @@ function drawOrganicMotif(svgId, W, H, opts) {
       const signal = document.createElementNS(svgNS, 'path');
       signal.setAttribute('d', 'M0,0 L1.9,-2.3 A3,3 0 1,0 1.9,2.3 Z');
       signal.setAttribute('class', 'is-dot');
-      signal.setAttribute('opacity', '0.4'); // Opacité basse sur le fond
+      signal.setAttribute('opacity', '0.4'); 
       const anim = document.createElementNS(svgNS, 'animateMotion');
       anim.setAttribute('dur', `${3.5 + Math.random()}s`);
       anim.setAttribute('repeatCount', 'indefinite');
@@ -171,7 +168,7 @@ function drawOrganicMotif(svgId, W, H, opts) {
       const pac = document.createElementNS(svgNS, 'path');
       pac.setAttribute('d', `M${cx.toFixed(1)},${cy.toFixed(1)} L${p1x.toFixed(1)},${p1y.toFixed(1)} A${r.toFixed(1)},${r.toFixed(1)} 0 1,0 ${p2x.toFixed(1)},${p2y.toFixed(1)} Z`);
       pac.setAttribute('class', 'is-dot');
-      pac.setAttribute('opacity', '0.3'); // Opacité basse
+      pac.setAttribute('opacity', '0.3'); 
       svg.appendChild(pac);
       continue;
     }
@@ -181,7 +178,7 @@ function drawOrganicMotif(svgId, W, H, opts) {
     circle.setAttribute('cy', cy.toFixed(1));
     circle.setAttribute('r', r.toFixed(1));
     circle.setAttribute('stroke-width', isDot ? '0' : (0.55 + Math.random() * 0.3).toFixed(2));
-    circle.setAttribute('opacity', '0.3'); // Opacité basse
+    circle.setAttribute('opacity', '0.3'); 
     if (isDot) circle.setAttribute('class', 'is-dot');
     svg.appendChild(circle);
 
