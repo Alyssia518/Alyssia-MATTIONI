@@ -1,10 +1,10 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 :root {
-  --bg-color: #F4F8FB; /* Fond blanc bleuté très propre */
-  --text-color: #0D47A1; /* Texte bleu foncé */
-  --line-bg: rgba(144, 202, 249, 0.4); /* Lignes de fond (bleu clair) */
-  --line-tracker: #1976D2; /* Lignes des boutons (bleu vif) */
+  --bg-color: #FFFFFF; /* Fond blanc pur */
+  --text-color: #0D47A1; /* Bleu foncé pour le texte */
+  --line-bg: rgba(144, 202, 249, 0.6); /* Bleu clair pour les lignes de fond */
+  --line-tracker: #1565C0; /* Bleu vif pour les lignes des boutons */
 }
 
 html, body {
@@ -44,9 +44,13 @@ html, body {
   z-index: 0;
 }
 .tracker-motif-svg { position: absolute; }
+
+/* Tous les traits de fond sont bleu clair */
 .bg-motif-svg path, .tracker-motif-svg path { fill: none; stroke: var(--line-bg) !important; stroke-width: 1.5; } 
 .bg-motif-svg circle, .tracker-motif-svg circle { fill: none; stroke: var(--line-bg) !important; stroke-width: 1.5; }
-.bg-motif-svg .is-dot, .tracker-motif-svg .is-dot { fill: var(--line-bg) !important; stroke: none !important; }
+
+/* Les pacmans (points animés) partout en opacité basse */
+.bg-motif-svg .is-dot, .tracker-motif-svg .is-dot { fill: var(--line-tracker) !important; stroke: none !important; opacity: 0.3 !important; }
 
 header, main, footer { position: relative; z-index: 1; }
 
@@ -100,7 +104,6 @@ main { flex: 1; }
   background: var(--line-tracker); 
   border-radius: 50%;
   margin: 0 auto 20px auto;
-  box-shadow: 0 0 10px rgba(25, 118, 210, 0.5);
 }
 
 .tracker-svg {
@@ -108,12 +111,15 @@ main { flex: 1; }
   width: 100%; height: 100%;
   overflow: visible; pointer-events: none;
 }
+
+/* Les traits des boutons : bleu vif, sans flèches, avec courbes organiques */
 .tracker-svg path.connector {
   fill: none; stroke: var(--line-tracker) !important; stroke-width: 2.5;
   opacity: 1;
   stroke-linecap: round;
 }
-.tracker-svg path.connector-signal { fill: var(--line-tracker) !important; opacity: 1; }
+/* Pacmans qui voyagent sur les traits des boutons (opacité normale) */
+.tracker-svg path.connector-signal { fill: var(--text-color) !important; opacity: 0.8 !important; }
 
 .tracker {
   position: relative;
@@ -131,27 +137,30 @@ main { flex: 1; }
 .tracker-item:nth-child(4) { margin-top: 140px; }
 .tracker-item:nth-child(5) { margin-top: 4px; }
 
-/* --- BOUTONS "VITRES" INCRUSTÉS DANS LE RÉSEAU --- */
+/* --- BOUTONS INTÉGRÉS (Juste le texte posé sur la map) --- */
 .tracker-item {
   position: relative;
   display: flex; align-items: center; gap: 9px;
-  padding: 12px 24px;
+  padding: 10px 20px;
   border: 1.5px solid var(--line-tracker) !important; 
-  border-radius: 0px !important; 
-  background: rgba(255, 255, 255, 0.6) !important; 
-  backdrop-filter: blur(4px); 
-  -webkit-backdrop-filter: blur(4px);
+  border-radius: 20px !important; /* BORDS ARRONDIS ICI */
+  background: #FFFFFF !important; /* Fond blanc pour cacher le trait derrière le texte */
   color: var(--text-color) !important; 
   text-decoration: none;
   font-weight: 600; font-size: 0.95rem;
   transition: all 0.3s ease;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05) !important;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03) !important;
 }
+/* On supprime les anciens petits cercles (::before) */
+.tracker-item::before {
+  display: none !important;
+}
+
 .tracker-item:hover {
   background: var(--line-tracker) !important; 
   color: #ffffff !important;
   transform: translateY(-2px);
-  box-shadow: 0 8px 15px rgba(25, 118, 210, 0.3) !important;
+  box-shadow: 0 8px 15px rgba(21, 101, 192, 0.2) !important;
 }
 
 /* ---- Footer ---- */
@@ -177,7 +186,7 @@ html { -ms-overflow-style: none; scrollbar-width: none; }
   
   .tracker { flex-direction: column; align-items: center; gap: 26px; margin-top: 30px; }
   .tracker-item {
-    padding: 15px 20px; font-size: 0.92rem;
+    padding: 12px 20px; font-size: 0.92rem;
     width: 85%; max-width: 340px; justify-content: center;
   }
   .tracker-item:nth-child(n) { margin-top: 0; }
