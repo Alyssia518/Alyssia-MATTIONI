@@ -95,8 +95,8 @@ function drawOrganicMotif(svgId, W, H, opts) {
   const defs = document.createElementNS(svgNS, 'defs');
   defs.innerHTML = `
     <marker id="${arrowId}" markerWidth="7" markerHeight="7" refX="5" refY="2.5" orient="auto">
-      <!-- FLÈCHE EN ROUGE ICI -->
-      <path d="M0,0 L5,2.5 L0,5 Z" fill="#E51D24"></path>
+      <!-- Flèche en bleu moyen ici -->
+      <path d="M0,0 L5,2.5 L0,5 Z" fill="#0077B6"></path>
     </marker>`;
   svg.appendChild(defs);
 
