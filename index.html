@@ -7,6 +7,30 @@
   <link rel="icon" type="image/png" href="img/logo perso.png" />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/index.css" />
+  <style>
+    /* Styles pour les nouveaux traits de liaison dans le fond */
+    .hub-link {
+      fill: none;
+      stroke: #1a4b8c;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      transition: stroke 0.3s ease, stroke-width 0.3s ease;
+    }
+    .hub-link-arrow {
+      fill: #1a4b8c;
+      transition: fill 0.3s ease;
+    }
+    .hub-center {
+      fill: #1a4b8c;
+    }
+    .hub-dot {
+      fill: #1a4b8c;
+    }
+    /* Effet au survol si tu veux les rendre interactifs plus tard */
+    .tracker-item:hover ~ .bg-motif-svg .hub-link {
+      stroke: #000;
+    }
+  </style>
 </head>
 <body>
 
@@ -19,6 +43,7 @@
 
   <div class="main-content" id="mainContent">
     
+    <!-- SVG de fond avec les motifs + les traits de liaison -->
     <svg class="bg-motif-svg" id="bgMotif" aria-hidden="true"></svg>
 
     <header>
@@ -62,5 +87,75 @@
   </div>
 
   <script src="js/index.js"></script>
+  <script>
+    // Injection des traits convergents dans le SVG de fond
+    document.addEventListener("DOMContentLoaded", () => {
+      const bgSvg = document.getElementById('bgMotif');
+      if (!bgSvg) return;
+
+      // Coordonnées basées sur ton image (ratio ~ 1500x900)
+      // Point central du hub
+      const cx = 750;
+      const cy = 370;
+
+      // Coordonnées cibles de chaque catégorie (approximatives selon ton image)
+      const targets = [
+        { label: 'Motion design', x: 370, y: 445, textX: 365, textY: 460 },
+        { label: 'UX / UI', x: 520, y: 505, textX: 560, textY: 520 },
+        { label: 'Expérimentation', x: 780, y: 570, textX: 680, textY: 585 },
+        { label: '3D', x: 930, y: 560, textX: 920, textY: 575 },
+        { label: 'Identité visuelle', x: 1100, y: 430, textX: 1010, textY: 445 }
+      ];
+
+      // Création d'un groupe pour les traits
+      const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      group.setAttribute("class", "hub-links-group");
+
+      targets.forEach(t => {
+        // Ligne courbe ou droite depuis le centre vers la cible
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", cx);
+        line.setAttribute("y1", cy);
+        line.setAttribute("x2", t.x);
+        line.setAttribute("y2", t.y);
+        line.setAttribute("class", "hub-link");
+        group.appendChild(line);
+
+        // Petit point à l'extrémité
+        const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        dot.setAttribute("cx", t.x);
+        dot.setAttribute("cy", t.y);
+        dot.setAttribute("r", 3.5);
+        dot.setAttribute("class", "hub-dot");
+        group.appendChild(dot);
+
+        // Flèche directionnelle (triangle simple au milieu ou vers la cible)
+        // On place une petite flèche à ~60% du trajet
+        const dx = t.x - cx;
+        const dy = t.y - cy;
+        const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+        const midX = cx + dx * 0.6;
+        const midY = cy + dy * 0.6;
+
+        const arrow = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+        // Triangle orienté vers la cible
+        arrow.setAttribute("points", "-5,-3 5,0 -5,3");
+        arrow.setAttribute("transform", `translate(${midX}, ${midY}) rotate(${angle})`);
+        arrow.setAttribute("class", "hub-link-arrow");
+        group.appendChild(arrow);
+      });
+
+      // Point central (gros point bleu)
+      const centerDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      centerDot.setAttribute("cx", cx);
+      centerDot.setAttribute("cy", cy);
+      centerDot.setAttribute("r", 7);
+      centerDot.setAttribute("class", "hub-center");
+      group.appendChild(centerDot);
+
+      // Ajout du groupe au SVG de fond
+      bgSvg.appendChild(group);
+    });
+  </script>
 </body>
 </html>
