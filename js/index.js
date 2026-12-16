@@ -17,8 +17,48 @@ if (introAlreadyPlayed) {
       mainContent.classList.add('show');
       document.body.style.overflow = 'auto';
       initPage();
-    }, 500); 
+    }, 500);
   }, 7000);
+}
+
+/* ------------------------------------------------------------------
+   Tracé "organique" : MÊME logique que les lignes bleu clair du fond
+   (petits segments 14-24 px, angle qui part au hasard et reste borné),
+   mais guidé vers une destination (x2, y2).
+------------------------------------------------------------------- */
+function organicConnectorPath(x1, y1, x2, y2) {
+  let x = x1;
+  let y = y1;
+  let wander = 0; // écart d'angle par rapport à la direction du mot
+  const points = [`M${x.toFixed(1)},${y.toFixed(1)}`];
+
+  let guard = 0;
+  while (guard++ < 400) {
+    const remaining = Math.hypot(x2 - x, y2 - y);
+    const stepLen = 14 + Math.random() * 10;
+
+    // On arrive : dernier segment pile sur la destination
+    if (remaining <= stepLen) {
+      points.push(`L${x2.toFixed(1)},${y2.toFixed(1)}`);
+      break;
+    }
+
+    const base = Math.atan2(y2 - y, x2 - x);
+
+    // Même variation d'angle que le fond (±0.4 par pas, borné à ±1.1)
+    wander += (Math.random() - 0.5) * 0.8;
+    wander = Math.max(-1.1, Math.min(1.1, wander));
+
+    // Près de la destination, on réduit l'écart pour bien arriver sur le mot
+    const calm = Math.min(1, remaining / 90);
+    const angle = base + wander * calm;
+
+    x += Math.cos(angle) * stepLen;
+    y += Math.sin(angle) * stepLen;
+    points.push(`L${x.toFixed(1)},${y.toFixed(1)}`);
+  }
+
+  return points.join(' ');
 }
 
 function drawTrackerConnectors() {
@@ -41,30 +81,18 @@ function drawTrackerConnectors() {
 
   nodes.forEach((node, i) => {
     const nodeRect = node.getBoundingClientRect();
-    let d;
+    let targetX, targetY;
 
     if (isMobile) {
-      const nodeMidY = nodeRect.top + nodeRect.height / 2 - wrapRect.top;
       const onLeft = i % 2 === 0;
-      const nodeEdgeX = onLeft ? nodeRect.left - wrapRect.left : nodeRect.right - wrapRect.left;
-      
-      const ctrlX1 = hubX + (onLeft ? -30 : 30) + (Math.random() - 0.5) * 40;
-      const ctrlY1 = hubY + (nodeMidY - hubY) * 0.3;
-      const ctrlX2 = nodeEdgeX + (onLeft ? 30 : -30) + (Math.random() - 0.5) * 40;
-      const ctrlY2 = nodeMidY + (hubY - nodeMidY) * 0.3;
-      
-      d = `M ${hubX} ${hubY} C ${ctrlX1} ${ctrlY1}, ${ctrlX2} ${ctrlY2}, ${nodeEdgeX} ${nodeMidY}`;
+      targetX = onLeft ? nodeRect.left - wrapRect.left : nodeRect.right - wrapRect.left;
+      targetY = nodeRect.top + nodeRect.height / 2 - wrapRect.top;
     } else {
-      const nodeX = nodeRect.left + nodeRect.width / 2 - wrapRect.left;
-      const nodeY = nodeRect.top - wrapRect.top - 6;
-      
-      const ctrlX1 = hubX + (nodeX - hubX) * 0.2 + (Math.random() - 0.5) * 80;
-      const ctrlY1 = hubY + (nodeY - hubY) * 0.4;
-      const ctrlX2 = hubX + (nodeX - hubX) * 0.8 + (Math.random() - 0.5) * 80;
-      const ctrlY2 = hubY + (nodeY - hubY) * 0.6;
-
-      d = `M ${hubX} ${hubY} C ${ctrlX1} ${ctrlY1}, ${ctrlX2} ${ctrlY2}, ${nodeX} ${nodeY}`;
+      targetX = nodeRect.left + nodeRect.width / 2 - wrapRect.left;
+      targetY = nodeRect.top - wrapRect.top - 6;
     }
+
+    const d = organicConnectorPath(hubX, hubY, targetX, targetY);
 
     const path = document.createElementNS(svgNS, 'path');
     path.setAttribute('d', d);
@@ -76,7 +104,7 @@ function drawTrackerConnectors() {
       signal.setAttribute('d', 'M0,0 L2.6,-3.1 A4,4 0 1,0 2.6,3.1 Z');
       signal.setAttribute('class', 'connector-signal');
       const anim = document.createElementNS(svgNS, 'animateMotion');
-      anim.setAttribute('dur', '2.5s'); 
+      anim.setAttribute('dur', '2.5s');
       anim.setAttribute('begin', `${i * 0.3}s`);
       anim.setAttribute('repeatCount', 'indefinite');
       anim.setAttribute('rotate', 'auto');
@@ -137,7 +165,7 @@ function drawOrganicMotif(svgId, W, H, opts) {
       const signal = document.createElementNS(svgNS, 'path');
       signal.setAttribute('d', 'M0,0 L1.9,-2.3 A3,3 0 1,0 1.9,2.3 Z');
       signal.setAttribute('class', 'is-dot');
-      signal.setAttribute('opacity', '0.4'); 
+      signal.setAttribute('opacity', '0.4');
       const anim = document.createElementNS(svgNS, 'animateMotion');
       anim.setAttribute('dur', `${3.5 + Math.random()}s`);
       anim.setAttribute('repeatCount', 'indefinite');
@@ -168,7 +196,7 @@ function drawOrganicMotif(svgId, W, H, opts) {
       const pac = document.createElementNS(svgNS, 'path');
       pac.setAttribute('d', `M${cx.toFixed(1)},${cy.toFixed(1)} L${p1x.toFixed(1)},${p1y.toFixed(1)} A${r.toFixed(1)},${r.toFixed(1)} 0 1,0 ${p2x.toFixed(1)},${p2y.toFixed(1)} Z`);
       pac.setAttribute('class', 'is-dot');
-      pac.setAttribute('opacity', '0.3'); 
+      pac.setAttribute('opacity', '0.3');
       svg.appendChild(pac);
       continue;
     }
@@ -178,7 +206,7 @@ function drawOrganicMotif(svgId, W, H, opts) {
     circle.setAttribute('cy', cy.toFixed(1));
     circle.setAttribute('r', r.toFixed(1));
     circle.setAttribute('stroke-width', isDot ? '0' : (0.55 + Math.random() * 0.3).toFixed(2));
-    circle.setAttribute('opacity', '0.3'); 
+    circle.setAttribute('opacity', '0.3');
     if (isDot) circle.setAttribute('class', 'is-dot');
     svg.appendChild(circle);
 
