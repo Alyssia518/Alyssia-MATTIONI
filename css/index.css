@@ -1,10 +1,10 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 :root {
-  --bg-color: #FFFFFF; /* Fond blanc pur */
-  --text-color: #0D47A1; /* Bleu foncé pour le texte */
-  --line-bg: rgba(144, 202, 249, 0.6); /* Bleu clair pour les lignes de fond */
-  --line-tracker: #1565C0; /* Bleu vif pour les lignes des mots */
+  --bg-color: #FFFFFF;
+  --text-color: #0D47A1;
+  --line-bg: rgba(144, 202, 249, 0.6);
+  --line-tracker: #1565C0;
 }
 
 html, body {
@@ -19,7 +19,7 @@ html, body {
 .loading-container {
   position: fixed; top: 0; left: 0; width: 100%; height: 100%;
   display: flex; justify-content: center; align-items: center;
-  background: var(--bg-color); z-index: 1000; 
+  background: var(--bg-color); z-index: 1000;
   transition: opacity 0.5s ease-out;
 }
 .loading-container.fade-out { opacity: 0; }
@@ -44,7 +44,7 @@ html, body {
   z-index: 0;
 }
 .tracker-motif-svg { position: absolute; }
-.bg-motif-svg path, .tracker-motif-svg path { fill: none; stroke: var(--line-bg) !important; stroke-width: 1.5; } 
+.bg-motif-svg path, .tracker-motif-svg path { fill: none; stroke: var(--line-bg) !important; stroke-width: 1.5; stroke-linejoin: miter; }
 .bg-motif-svg circle, .tracker-motif-svg circle { fill: none; stroke: var(--line-bg) !important; stroke-width: 1.5; }
 .bg-motif-svg .is-dot, .tracker-motif-svg .is-dot { fill: var(--line-tracker) !important; stroke: none !important; opacity: 0.3 !important; }
 
@@ -97,7 +97,7 @@ main { flex: 1; }
 
 .tracker-hub {
   width: 12px; height: 12px;
-  background: var(--line-tracker); 
+  background: var(--line-tracker);
   border-radius: 50%;
   margin: 0 auto 20px auto;
 }
@@ -107,10 +107,16 @@ main { flex: 1; }
   width: 100%; height: 100%;
   overflow: visible; pointer-events: none;
 }
+
+/* Lignes bleu foncé : même rendu que les lignes de fond (segments cassés),
+   seule la couleur et l'épaisseur changent */
 .tracker-svg path.connector {
-  fill: none; stroke: var(--line-tracker) !important; stroke-width: 2.5;
+  fill: none;
+  stroke: var(--line-tracker) !important;
+  stroke-width: 1.8;
   opacity: 1;
-  stroke-linecap: round;
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
 }
 .tracker-svg path.connector-signal { fill: var(--text-color) !important; opacity: 0.8 !important; }
 
@@ -130,24 +136,22 @@ main { flex: 1; }
 .tracker-item:nth-child(4) { margin-top: 140px; }
 .tracker-item:nth-child(5) { margin-top: 4px; }
 
-/* --- LES MOTS : PLUS DE BOUTONS, JUSTE DU TEXTE INTÉGRÉ --- */
+/* --- LES MOTS --- */
 .tracker-item {
   position: relative;
   display: inline-block;
-  padding: 0; /* Plus de padding de bouton */
-  border: none !important; /* Plus de bordure */
-  background: transparent !important; /* Plus de fond */
-  color: var(--text-color) !important; 
+  padding: 0;
+  border: none !important;
+  background: transparent !important;
+  color: var(--text-color) !important;
   text-decoration: none;
-  font-weight: 700; 
-  font-size: 1.1rem; /* Un peu plus grand pour être lisible */
+  font-weight: 700;
+  font-size: 1.1rem;
   transition: all 0.3s ease;
-  box-shadow: none !important; /* Plus d'ombre */
-  /* Un léger halo blanc pour que le texte reste lisible sur les lignes */
+  box-shadow: none !important;
   text-shadow: 0 0 8px rgba(255,255,255,0.9), 0 0 4px rgba(255,255,255,1);
 }
 
-/* Petit point d'ancrage discret avant le mot (optionnel, style "nœud de carte") */
 .tracker-item::before {
   content: '•';
   color: var(--line-tracker);
@@ -159,7 +163,7 @@ main { flex: 1; }
 
 .tracker-item:hover {
   color: var(--line-tracker) !important;
-  transform: scale(1.1) translateY(-2px); /* Effet de zoom au survol */
+  transform: scale(1.1) translateY(-2px);
   text-shadow: 0 0 12px rgba(21, 101, 192, 0.3);
 }
 
@@ -183,12 +187,12 @@ html { -ms-overflow-style: none; scrollbar-width: none; }
   header { padding: 15px 20px; height: 70px; }
   header .logo img { height: 40px; }
   nav a { margin-left: 16px; font-size: 0.9rem; }
-  
+
   .tracker { flex-direction: column; align-items: center; gap: 40px; margin-top: 30px; }
   .tracker-item {
     font-size: 1.2rem;
-    width: auto; 
-    max-width: none; 
+    width: auto;
+    max-width: none;
   }
   .tracker-item:nth-child(n) { margin-top: 0; }
 }
