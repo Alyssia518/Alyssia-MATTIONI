@@ -29,7 +29,7 @@ if (introAlreadyPlayed) {
 function organicConnectorPath(x1, y1, x2, y2) {
   let x = x1;
   let y = y1;
-  let wander = 0; // écart d'angle par rapport à la direction du mot
+  let wander = 0;
   const points = [`M${x.toFixed(1)},${y.toFixed(1)}`];
 
   let guard = 0;
@@ -37,7 +37,6 @@ function organicConnectorPath(x1, y1, x2, y2) {
     const remaining = Math.hypot(x2 - x, y2 - y);
     const stepLen = 14 + Math.random() * 10;
 
-    // On arrive : dernier segment pile sur la destination
     if (remaining <= stepLen) {
       points.push(`L${x2.toFixed(1)},${y2.toFixed(1)}`);
       break;
@@ -45,11 +44,9 @@ function organicConnectorPath(x1, y1, x2, y2) {
 
     const base = Math.atan2(y2 - y, x2 - x);
 
-    // Même variation d'angle que le fond (±0.4 par pas, borné à ±1.1)
     wander += (Math.random() - 0.5) * 0.8;
     wander = Math.max(-1.1, Math.min(1.1, wander));
 
-    // Près de la destination, on réduit l'écart pour bien arriver sur le mot
     const calm = Math.min(1, remaining / 90);
     const angle = base + wander * calm;
 
