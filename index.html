@@ -7,25 +7,6 @@
   <link rel="icon" type="image/png" href="img/logo perso.png" />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/index.css" />
-  <style>
-    .bg-motif-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    /* Même style que les courbes bleu clair du fond */
-    .hub-link {
-      fill: none;
-      stroke: #9fc3eb;        /* bleu clair identique au fond */
-      stroke-width: 1.2;       /* finesse identique */
-      stroke-linecap: round;
-      opacity: 0.9;
-    }
-  </style>
 </head>
 <body>
 
@@ -37,7 +18,7 @@
   </div>
 
   <div class="main-content" id="mainContent">
-    
+
     <!-- SVG de fond -->
     <svg class="bg-motif-svg" id="bgMotif" aria-hidden="true"></svg>
 
@@ -55,11 +36,11 @@
     <main>
       <section class="tracker-section" id="trackerSection">
         <svg class="tracker-motif-svg" id="trackerMotif" aria-hidden="true"></svg>
-        
+
         <div class="tracker-wrap" id="trackerWrap">
           <div class="tracker-hub" id="trackerHub"></div>
           <svg class="tracker-svg" id="trackerSvg"></svg>
-          
+
           <nav class="tracker" id="trackerNodes" aria-label="Catégories de projets">
             <a class="tracker-item" href="motion-design.html"><span>Motion design</span></a>
             <a class="tracker-item" href="ux-ui.html"><span>UX / UI</span></a>
@@ -82,50 +63,5 @@
   </div>
 
   <script src="js/index.js"></script>
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const bgSvg = document.getElementById('bgMotif');
-      if (!bgSvg) return;
-
-      bgSvg.setAttribute("viewBox", "0 0 1500 900");
-      bgSvg.setAttribute("preserveAspectRatio", "xMidYMid slice");
-
-      const cx = 750;
-      const cy = 370;
-
-      const targets = [
-        { x: 370, y: 445 },
-        { x: 520, y: 505 },
-        { x: 780, y: 570 },
-        { x: 930, y: 560 },
-        { x: 1100, y: 430 }
-      ];
-
-      const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
-      group.setAttribute("class", "hub-links-group");
-
-      targets.forEach(t => {
-        const dx = t.x - cx;
-        const dy = t.y - cy;
-        const mx = (cx + t.x) / 2;
-        const my = (cy + t.y) / 2;
-
-        // Courbe douce (quadratique) comme les lignes du fond
-        const ctrlX = mx + dy * 0.08;
-        const ctrlY = my - dx * 0.08;
-
-        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        path.setAttribute(
-          "d",
-          `M ${cx} ${cy} Q ${ctrlX} ${ctrlY} ${t.x} ${t.y}`
-        );
-        path.setAttribute("class", "hub-link");
-        group.appendChild(path);
-      });
-
-      // Insertion en premier pour être derrière le motif existant
-      bgSvg.insertBefore(group, bgSvg.firstChild);
-    });
-  </script>
 </body>
 </html>
