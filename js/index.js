@@ -1,3 +1,41 @@
+/* ------------------------------------------------------------------
+   Tracé "organique" qui s'arrête à la destination.
+------------------------------------------------------------------- */
+function organicConnectorPath(x1, y1, x2, y2) {
+  let x = x1;
+  let y = y1;
+  let wander = 0;
+  const points = [`M${x.toFixed(1)},${y.toFixed(1)}`];
+
+  let guard = 0;
+  while (guard++ < 400) {
+    const remaining = Math.hypot(x2 - x, y2 - y);
+    const stepLen = 14 + Math.random() * 10;
+
+    if (remaining <= stepLen) {
+      points.push(`L${x2.toFixed(1)},${y2.toFixed(1)}`);
+      break;
+    }
+
+    const base = Math.atan2(y2 - y, x2 - x);
+    wander += (Math.random() - 0.5) * 0.8;
+    wander = Math.max(-1.1, Math.min(1.1, wander));
+
+    const calm = Math.min(1, remaining / 90);
+    const angle = base + wander * calm;
+
+    x += Math.cos(angle) * stepLen;
+    y += Math.sin(angle) * stepLen;
+    points.push(`L${x.toFixed(1)},${y.toFixed(1)}`);
+  }
+
+  return points.join(' ');
+}
+
+/* ------------------------------------------------------------------
+   Connecteurs hub → chaque bouton.
+   On s'arrête EXACTEMENT sur le point d'ancrage de chaque bouton.
+------------------------------------------------------------------- */
 function drawTrackerConnectors() {
   const wrap = document.getElementById('trackerWrap');
   const hub = document.getElementById('trackerHub');
@@ -17,24 +55,14 @@ function drawTrackerConnectors() {
 
   const hubX = hubRect.left + hubRect.width / 2 - wrapRect.left;
   const hubY = hubRect.top + hubRect.height / 2 - wrapRect.top;
-  const isMobile = window.innerWidth <= 768;
 
   nodes.forEach((node, i) => {
     const nodeRect = node.getBoundingClientRect();
-    let targetX, targetY;
-
-    if (isMobile) {
-      // On vise le petit point d'ancrage (::before) à gauche du texte
-      const onLeft = i % 2 === 0;
-      targetX = onLeft
-        ? nodeRect.left - wrapRect.left
-        : nodeRect.right - wrapRect.left;
-      targetY = nodeRect.top + nodeRect.height / 2 - wrapRect.top;
-    } else {
-      // On vise le haut du texte, légèrement décalé vers le point d'ancrage
-      targetX = nodeRect.left + 3 - wrapRect.left;
-      targetY = nodeRect.top + nodeRect.height / 2 - wrapRect.top;
-    }
+    // On vise le point d'ancrage ::before (à gauche du texte) + son centre vertical
+    const dotSize = 7;
+    const dotOffsetX = 6; // padding-left du bouton
+    const targetX = nodeRect.left + dotOffsetX + dotSize / 2 - wrapRect.left;
+    const targetY = nodeRect.top + nodeRect.height / 2 - wrapRect.top;
 
     const d = organicConnectorPath(hubX, hubY, targetX, targetY);
 
@@ -56,5 +84,204 @@ function drawTrackerConnectors() {
       signal.appendChild(anim);
       svg.appendChild(signal);
     }
+  });
+}
+
+/* ------------------------------------------------------------------
+   Motif organique du fond : MOINS de traits, et chaque trait
+   s'arrête quand il rencontre un bouton (arrêt sur le parcours).
+------------------------------------------------------------------- */
+function drawOrganicMotif(svgId, W, H, opts) {
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById(svgId);
+  if (!svg) return;
+  svg.innerHTML = '';
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const STRANDS = opts.strands;
+  const BUBBLES = opts.bubbles;
+  const convergeY = opts.convergeY;
+  const convergeStrength = opts.convergeStrength;
+
+  // Zones d'arrêt : les boutons (en coordonnées SVG)
+  const stops = opts.stops || [];
+  const STOP_RADIUS = opts.stopRadius || 22;
+
+  function hitStop(x, y) {
+    for (let i = 0; i < stops.length; i++) {
+      const s = stops[i];
+      if (Math.hypot(x - s.x, y - s.y) < STOP_RADIUS) return i;
+    }
+    return -1;
+  }
+
+  const signalStrands = new Set();
+  for (let s = 0; s < STRANDS; s++) {
+    if (s % 3 === 1) signalStrands.add(s);
+  }
+
+  for (let s = 0; s < STRANDS; s++) {
+    let x = -10;
+    let y = 15 + Math.random() * (H - 30);
+    let angle = 0;
+    const points = [`M${x.toFixed(1)},${y.toFixed(1)}`];
+
+    while (x < W + 10) {
+      const stepLen = 14 + Math.random() * 10;
+      angle += (Math.random() - 0.5) * 0.8;
+      angle = Math.max(-1.1, Math.min(1.1, angle));
+      x += Math.cos(angle) * stepLen;
+      y += Math.sin(angle) * stepLen;
+      y = Math.max(6, Math.min(H - 6, y));
+      const pull = Math.exp(-((x - W / 2) ** 2) / (W * 43)) * convergeStrength;
+      y = y * (1 - pull) + convergeY * pull;
+      points.push(`L${x.toFixed(1)},${y.toFixed(1)}`);
+
+      // ✅ Si le trait passe sur un bouton, on s'arrête là
+      if (hitStop(x, y) !== -1) break;
+    }
+
+    const d = points.join(' ');
+    const path = document.createElementNS(svgNS, 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('stroke-width', (0.55 + Math.random() * 0.25).toFixed(2));
+    path.setAttribute('opacity', (0.85 + Math.random() * 0.15).toFixed(2));
+    if (signalStrands.has(s)) {
+      path.setAttribute('stroke-dasharray', '2.5 4');
+    }
+    svg.appendChild(path);
+
+    if (signalStrands.has(s) && !reduceMotion && d) {
+      const signal = document.createElementNS(svgNS, 'path');
+      signal.setAttribute('d', 'M0,0 L1.9,-2.3 A3,3 0 1,0 1.9,2.3 Z');
+      signal.setAttribute('class', 'is-dot');
+      signal.setAttribute('opacity', '0.4');
+      const anim = document.createElementNS(svgNS, 'animateMotion');
+      anim.setAttribute('dur', `${3.5 + Math.random()}s`);
+      anim.setAttribute('repeatCount', 'indefinite');
+      anim.setAttribute('rotate', 'auto');
+      anim.setAttribute('path', d);
+      signal.appendChild(anim);
+      svg.appendChild(signal);
+    }
+  }
+
+  // Bulles / pacmans (moins nombreux)
+  for (let i = 0; i < BUBBLES; i++) {
+    const cx = Math.random() * W;
+    let cy = 8 + Math.random() * (H - 16);
+    const pull = Math.exp(-((cx - W / 2) ** 2) / (W * 43)) * (convergeStrength * 0.8);
+    cy = cy * (1 - pull) + convergeY * pull;
+    if (hitStop(cx, cy) !== -1) continue; // ✅ pas de bulle sur un bouton
+
+    const r = opts.pacman ? 4 + Math.random() * 11 : 1.5 + Math.random() * 9;
+    const isDot = Math.random() < (opts.pacman ? 0.6 : 0.3);
+
+    if (opts.pacman && isDot) {
+      const facing = Math.random() * Math.PI * 2;
+      const mouth = (40 + Math.random() * 15) * (Math.PI / 180);
+      const a1 = facing - mouth;
+      const a2 = facing + mouth;
+      const p1x = cx + Math.cos(a1) * r;
+      const p1y = cy + Math.sin(a1) * r;
+      const p2x = cx + Math.cos(a2) * r;
+      const p2y = cy + Math.sin(a2) * r;
+      const pac = document.createElementNS(svgNS, 'path');
+      pac.setAttribute(
+        'd',
+        `M${cx.toFixed(1)},${cy.toFixed(1)} L${p1x.toFixed(1)},${p1y.toFixed(1)} A${r.toFixed(1)},${r.toFixed(1)} 0 1,0 ${p2x.toFixed(1)},${p2y.toFixed(1)} Z`
+      );
+      pac.setAttribute('class', 'is-dot');
+      pac.setAttribute('opacity', '0.3');
+      svg.appendChild(pac);
+      continue;
+    }
+
+    const circle = document.createElementNS(svgNS, 'circle');
+    circle.setAttribute('cx', cx.toFixed(1));
+    circle.setAttribute('cy', cy.toFixed(1));
+    circle.setAttribute('r', r.toFixed(1));
+    circle.setAttribute('stroke-width', isDot ? '0' : (0.55 + Math.random() * 0.3).toFixed(2));
+    circle.setAttribute('opacity', '0.3');
+    if (isDot) circle.setAttribute('class', 'is-dot');
+    svg.appendChild(circle);
+
+    if (!isDot && Math.random() < 0.3) {
+      const inner = document.createElementNS(svgNS, 'circle');
+      inner.setAttribute('cx', cx.toFixed(1));
+      inner.setAttribute('cy', cy.toFixed(1));
+      inner.setAttribute('r', (r * 0.55).toFixed(1));
+      inner.setAttribute('stroke-width', '0.5');
+      inner.setAttribute('opacity', '0.3');
+      svg.appendChild(inner);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------
+   Récupère les positions des boutons pour les passer en "stops"
+   au motif de fond.
+------------------------------------------------------------------- */
+function getTrackerStops(svgId) {
+  const svg = document.getElementById(svgId);
+  const nodes = document.querySelectorAll('.tracker-item');
+  if (!svg || !nodes.length) return [];
+
+  const svgRect = svg.getBoundingClientRect();
+  const viewBox = svg.viewBox.baseVal;
+  if (!viewBox || !viewBox.width) return [];
+
+  const scaleX = viewBox.width / svgRect.width;
+  const scaleY = viewBox.height / svgRect.height;
+
+  const stops = [];
+  nodes.forEach((node) => {
+    const r = node.getBoundingClientRect();
+    // point d'ancrage (::before) en haut à gauche du texte
+    const px = r.left + 6 + 3.5 - svgRect.left;
+    const py = r.top + r.height / 2 - svgRect.top;
+    stops.push({
+      x: px * scaleX,
+      y: py * scaleY,
+    });
+  });
+  return stops;
+}
+
+function generateTrackerMotif() {
+  const section = document.getElementById('trackerSection');
+  if (!section) return;
+  const rect = section.getBoundingClientRect();
+  const W = Math.max(280, Math.round(rect.width));
+  const H = Math.max(260, Math.round(rect.height));
+
+  const stops = getTrackerStops('trackerMotif');
+
+  drawOrganicMotif('trackerMotif', W, H, {
+    strands: 4,          // ✅ moins de traits
+    bubbles: 10,         // ✅ moins de bulles
+    convergeY: H * 0.5,
+    convergeStrength: 0.2,
+    pacman: true,
+    stops,
+    stopRadius: 28,
+  });
+}
+
+function generateBackgroundMotif() {
+  const W = Math.max(280, window.innerWidth);
+  const H = Math.max(260, window.innerHeight);
+
+  const stops = getTrackerStops('bgMotif');
+
+  drawOrganicMotif('bgMotif', W, H, {
+    strands: 4,
+    bubbles: 10,
+    convergeY: H * 0.5,
+    convergeStrength: 0.2,
+    pacman: true,
+    stops,
+    stopRadius: 28,
   });
 }
