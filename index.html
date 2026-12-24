@@ -87,7 +87,10 @@
       var fini = false;
 
       if (document.documentElement.classList.contains('intro-vue')) {
-        mc.classList.add('show');
+        // on attend que js/index.js soit chargé avant d'afficher la page
+        document.addEventListener('DOMContentLoaded', function () {
+          mc.classList.add('show');
+        });
         return;
       }
 
