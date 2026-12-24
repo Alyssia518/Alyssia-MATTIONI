@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/png" href="img/logo perso.png" />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/index.css?v=4" />
+  <link rel="stylesheet" href="css/index.css?v=5" />
 </head>
 <body>
 
@@ -61,6 +61,36 @@
 
   </div>
 
-  <script src="js/index.js?v=4"></script>
+  <!-- ✅ SCRIPT DE SECOURS INLINE : ferme l'anim quoi qu'il arrive -->
+  <script>
+    (function () {
+      var hidden = false;
+      function forceHide() {
+        if (hidden) return;
+        hidden = true;
+        var lc = document.getElementById('loadingContainer');
+        var mc = document.getElementById('mainContent');
+        if (lc) {
+          lc.classList.add('fade-out');
+          setTimeout(function () { lc.style.display = 'none'; }, 500);
+        }
+        if (mc) mc.classList.add('show');
+        document.body.style.overflow = 'hidden';
+      }
+
+      // 1) Fin de la vidéo → hide immédiat
+      var v = document.getElementById('loadingVideo');
+      if (v) {
+        v.addEventListener('ended', forceHide);
+        v.addEventListener('error', forceHide);
+        if (v.play) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      }
+
+      // 2) Fallback absolu : 6 secondes max, même si tout plante
+      setTimeout(forceHide, 6000);
+    })();
+  </script>
+
+  <script src="js/index.js?v=5"></script>
 </body>
 </html>
