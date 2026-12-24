@@ -11,7 +11,7 @@ html, body {
   height: 100%;
   font-family: 'Montserrat', sans-serif;
   background: var(--bg-color) !important;
-  overflow-x: hidden;
+  overflow: hidden; /* ✅ plus de scroll */
   color: var(--text-color);
 }
 
@@ -30,9 +30,11 @@ html, body {
 
 /* ---- Contenu principal ---- */
 .main-content {
-  display: none; min-height: 100vh;
+  display: none;
+  height: 100vh; /* ✅ hauteur fixe, pas de scroll */
   position: relative;
   flex-direction: column;
+  overflow: hidden;
 }
 .main-content.show { display: flex; }
 
@@ -70,10 +72,10 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  position: sticky;
-  top: 0;
+  position: relative; /* ✅ plus sticky, ça évite les soucis de hauteur */
   z-index: 10;
   height: 90px;
+  flex-shrink: 0;
 }
 header .logo img { height: 50px; width: auto; display: block; }
 .logo a { display: inline-block; outline: none; border: none; }
@@ -88,16 +90,20 @@ nav a {
 nav a:hover { color: var(--line-tracker); }
 
 /* ---- Section Tracker ---- */
-main { flex: 1; }
+main {
+  flex: 1;
+  display: flex;
+  min-height: 0; /* ✅ permet à flex de bien contraindre */
+}
 
 .tracker-section {
   position: relative;
-  min-height: calc(100vh - 90px);
+  width: 100%;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 40px 20px;
+  padding: 20px;
 }
 
 .tracker-wrap {
@@ -144,7 +150,7 @@ main { flex: 1; }
   pointer-events: none;
 }
 
-/* ---- Nœuds du tracker : FONDUS DANS LE DÉCOR ---- */
+/* ---- Nœuds du tracker : fondus dans le décor ---- */
 .tracker {
   display: flex;
   flex-wrap: wrap;
@@ -171,7 +177,6 @@ main { flex: 1; }
   transition: color 0.35s ease, transform 0.35s ease;
 }
 
-/* petit point d'ancrage devant chaque libellé, comme un nœud de la ligne */
 .tracker-item::before {
   content: '';
   display: inline-block;
@@ -185,7 +190,6 @@ main { flex: 1; }
   transition: opacity 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
 }
 
-/* soulignement fin qui apparaît au survol, dans le style des lignes du fond */
 .tracker-item::after {
   content: '';
   position: absolute;
@@ -204,13 +208,11 @@ main { flex: 1; }
   color: var(--line-tracker);
   transform: translateY(-2px);
 }
-
 .tracker-item:hover::before {
   opacity: 1;
   transform: scale(1.25);
   box-shadow: 0 0 0 5px rgba(21, 101, 192, 0.12);
 }
-
 .tracker-item:hover::after {
   opacity: 0.8;
   transform: scaleX(1);
@@ -218,15 +220,16 @@ main { flex: 1; }
 
 /* ---- Footer ---- */
 footer {
-  padding: 30px 40px 20px;
+  padding: 15px 40px 15px;
   text-align: center;
   font-size: 0.9rem;
+  flex-shrink: 0;
 }
 .footer-content {
   display: flex;
   justify-content: center;
   gap: 30px;
-  margin-bottom: 15px;
+  margin-bottom: 8px;
 }
 .contact-item a {
   color: var(--text-color);
@@ -242,23 +245,17 @@ footer {
   header .logo img { height: 40px; }
   nav a { margin-left: 15px; font-size: 0.9rem; }
 
-  .tracker-section {
-    min-height: calc(100vh - 70px);
-    padding: 20px 15px;
-  }
+  .tracker-section { padding: 10px 15px; }
 
   .tracker {
     flex-direction: column;
     align-items: center;
     gap: 22px;
   }
-
-  .tracker-item {
-    font-size: 1rem;
-  }
+  .tracker-item { font-size: 1rem; }
 
   .footer-content {
     flex-direction: column;
-    gap: 10px;
+    gap: 4px;
   }
 }
