@@ -11,15 +11,16 @@
   <!-- Décide AVANT l'affichage si l'intro a déjà été vue -->
   <script>
     (function () {
-      var vue = window.name.indexOf('introVue') !== -1;
+      var vue = location.search.indexOf('vu') !== -1;
       try {
         vue = vue || sessionStorage.getItem('introPlayed') === 'true';
         sessionStorage.setItem('introPlayed', 'true');
       } catch (e) {}
       var nav = performance.getEntriesByType('navigation')[0];
       if (nav && nav.type === 'back_forward') vue = true;
-      if (window.name.indexOf('introVue') === -1) window.name += 'introVue';
       if (vue) document.documentElement.classList.add('intro-vue');
+      // marque l'adresse : un retour arrière reviendra sur index.html?vu
+      try { history.replaceState(null, '', '?vu'); } catch (e) {}
     })();
   </script>
   <style>.intro-vue .loading-container { display: none; }</style>
@@ -39,7 +40,7 @@
 
     <header>
       <div class="logo">
-        <a href="index.html">
+        <a href="index.html?vu">
           <img src="img/logo insta.png" alt="Logo" />
         </a>
       </div>
