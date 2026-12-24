@@ -1,5 +1,5 @@
 /* ================================================================
-   ÉCRAN DE CHARGEMENT — version robuste
+   ÉCRAN DE CHARGEMENT — version fiabilisée
 ================================================================ */
 const loadingContainer = document.getElementById('loadingContainer');
 const mainContent = document.getElementById('mainContent');
@@ -35,25 +35,21 @@ if (introAlreadyPlayed) {
 } else {
   sessionStorage.setItem('introPlayed', 'true');
 
-  // 1) Fin de la vidéo → on cache
   if (loadingVideo) {
     loadingVideo.addEventListener('ended', hideLoading);
     loadingVideo.addEventListener('error', hideLoading);
-    // Si la vidéo ne démarre pas (autoplay bloqué), on force le hide
-    const playPromise = loadingVideo.play && loadingVideo.play();
-    if (playPromise && playPromise.catch) {
-      playPromise.catch(() => {
-        // Autoplay refusé → on attend quand même le fallback
-      });
+    if (loadingVideo.play) {
+      const p = loadingVideo.play();
+      if (p && p.catch) p.catch(() => {});
     }
   }
 
-  // 2) Fallback : max 8 s si la vidéo ne finit jamais
+  // Fallback : max 8 s
   setTimeout(hideLoading, 8000);
 }
 
 /* ------------------------------------------------------------------
-   Tracé "organique" qui s'arrête à la destination.
+   Tracé organique
 ------------------------------------------------------------------- */
 function organicConnectorPath(x1, y1, x2, y2) {
   let x = x1;
@@ -87,8 +83,43 @@ function organicConnectorPath(x1, y1, x2, y2) {
 }
 
 /* ------------------------------------------------------------------
-   Connecteurs hub → chaque bouton.
-   On s'arrête EXACTEMENT sur le point d'ancrage de chaque bouton.
+   Placement en bazar des boutons (positions en %)
+------------------------------------------------------------------- */
+const DESKTOP_POSITIONS = [
+  { x: 8,  y: 18 },
+  { x: 32, y: 62 },
+  { x: 52, y: 12 },
+  { x: 74, y: 55 },
+  { x: 88, y: 22 },
+];
+
+const MOBILE_POSITIONS = [
+  { x: 10, y: 10 },
+  { x: 45, y: 28 },
+  { x: 8,  y: 50 },
+  { x: 50, y: 70 },
+  { x: 15, y: 88 },
+];
+
+function placeTrackerItems() {
+  const tracker = document.getElementById('trackerNodes');
+  const nodes = document.querySelectorAll('.tracker-item');
+  if (!tracker || !nodes.length) return;
+
+  const isMobile = window.innerWidth <= 768;
+  const positions = isMobile ? MOBILE_POSITIONS : DESKTOP_POSITIONS;
+
+  nodes.forEach((node, i) => {
+    const pos = positions[i % positions.length];
+    node.style.left = pos.x + '%';
+    node.style.top = pos.y + '%';
+    // On centre le bouton sur son point
+    node.style.transform = 'translate(-50%, -50%)';
+  });
+}
+
+/* ------------------------------------------------------------------
+   Connecteurs hub → chaque bouton
 ------------------------------------------------------------------- */
 function drawTrackerConnectors() {
   const wrap = document.getElementById('trackerWrap');
@@ -112,9 +143,8 @@ function drawTrackerConnectors() {
 
   nodes.forEach((node, i) => {
     const nodeRect = node.getBoundingClientRect();
-    const dotSize = 7;
-    const dotOffsetX = 6;
-    const targetX = nodeRect.left + dotOffsetX + dotSize / 2 - wrapRect.left;
+    // On vise le centre du bouton
+    const targetX = nodeRect.left + nodeRect.width / 2 - wrapRect.left;
     const targetY = nodeRect.top + nodeRect.height / 2 - wrapRect.top;
 
     const d = organicConnectorPath(hubX, hubY, targetX, targetY);
@@ -141,8 +171,7 @@ function drawTrackerConnectors() {
 }
 
 /* ------------------------------------------------------------------
-   Motif organique du fond.
-   `stops` est en coordonnées du viewBox du SVG cible.
+   Motif organique du fond (avec arrêt sur les boutons)
 ------------------------------------------------------------------- */
 function drawOrganicMotif(svgId, W, H, opts) {
   const svgNS = 'http://www.w3.org/2000/svg';
@@ -157,7 +186,7 @@ function drawOrganicMotif(svgId, W, H, opts) {
   const convergeY = opts.convergeY;
   const convergeStrength = opts.convergeStrength;
   const stops = opts.stops || [];
-  const STOP_RADIUS = opts.stopRadius || 28;
+  const STOP_RADIUS = opts.stopRadius || 30;
 
   function hitStop(x, y) {
     for (let i = 0; i < stops.length; i++) {
@@ -269,8 +298,7 @@ function drawOrganicMotif(svgId, W, H, opts) {
 }
 
 /* ------------------------------------------------------------------
-   Convertit les positions écran des boutons vers le viewBox du SVG.
-   ⚠️ Doit être appelé APRÈS que le viewBox est posé.
+   Stops (positions des boutons) dans le viewBox du SVG
 ------------------------------------------------------------------- */
 function getStopsForSvg(svgId, W, H) {
   const svg = document.getElementById(svgId);
@@ -280,14 +308,13 @@ function getStopsForSvg(svgId, W, H) {
   const svgRect = svg.getBoundingClientRect();
   if (!svgRect.width || !svgRect.height) return [];
 
-  // Le SVG n'a pas encore forcément son viewBox à jour → on utilise W/H passés
   const scaleX = W / svgRect.width;
   const scaleY = H / svgRect.height;
 
   const stops = [];
   nodes.forEach((node) => {
     const r = node.getBoundingClientRect();
-    const px = r.left + 6 + 3.5 - svgRect.left;
+    const px = r.left + r.width / 2 - svgRect.left;
     const py = r.top + r.height / 2 - svgRect.top;
     stops.push({ x: px * scaleX, y: py * scaleY });
   });
@@ -303,7 +330,6 @@ function generateTrackerMotif() {
   const W = Math.max(280, Math.round(rect.width || section.offsetWidth));
   const H = Math.max(260, Math.round(rect.height || section.offsetHeight));
 
-  // ✅ On récupère les stops AVANT de dessiner, avec les bons W/H
   const stops = getStopsForSvg('trackerMotif', W, H);
 
   drawOrganicMotif('trackerMotif', W, H, {
@@ -313,7 +339,7 @@ function generateTrackerMotif() {
     convergeStrength: 0.2,
     pacman: true,
     stops,
-    stopRadius: 30,
+    stopRadius: 32,
   });
 }
 
@@ -334,7 +360,7 @@ function generateBackgroundMotif() {
     convergeStrength: 0.2,
     pacman: true,
     stops,
-    stopRadius: 30,
+    stopRadius: 32,
   });
 }
 
@@ -342,9 +368,11 @@ function generateBackgroundMotif() {
    Init
 ------------------------------------------------------------------- */
 function initPage() {
-  // Attend 2 frames pour que le layout soit stable
+  placeTrackerItems();
+
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {
+      placeTrackerItems();
       drawTrackerConnectors();
       generateTrackerMotif();
       generateBackgroundMotif();
@@ -355,6 +383,7 @@ function initPage() {
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimeout);
     resizeTimeout = setTimeout(() => {
+      placeTrackerItems();
       drawTrackerConnectors();
       generateTrackerMotif();
       generateBackgroundMotif();
