@@ -1,52 +1,57 @@
 /* ================================================================
-   ÉCRAN DE CHARGEMENT — version fiabilisée
+   ÉCRAN DE CHARGEMENT — délégué au script inline du HTML.
+   Ici on ne fait QUE initialiser la page si le main est déjà visible.
 ================================================================ */
 const loadingContainer = document.getElementById('loadingContainer');
 const mainContent = document.getElementById('mainContent');
-const loadingVideo = document.getElementById('loadingVideo');
 
 let pageInitialized = false;
-let loadingHidden = false;
 
-function hideLoading() {
-  if (loadingHidden || !loadingContainer || !mainContent) return;
-  loadingHidden = true;
-  loadingContainer.classList.add('fade-out');
-  setTimeout(() => {
-    loadingContainer.style.display = 'none';
-    mainContent.classList.add('show');
-    document.body.style.overflow = 'hidden';
-    if (!pageInitialized) {
-      pageInitialized = true;
+function initPage() {
+  if (pageInitialized) return;
+  pageInitialized = true;
+
+  placeTrackerItems();
+
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      placeTrackerItems();
+      drawTrackerConnectors();
+      generateTrackerMotif();
+      generateBackgroundMotif();
+    })
+  );
+
+  let resizeTimeout;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(() => {
+      placeTrackerItems();
+      drawTrackerConnectors();
+      generateTrackerMotif();
+      generateBackgroundMotif();
+    }, 150);
+  });
+}
+
+/* Si le main est déjà affiché (script inline a déjà fait son job),
+   on initialise tout de suite. Sinon on attend qu'il le soit. */
+function watchMainVisibility() {
+  if (!mainContent) return;
+  if (mainContent.classList.contains('show')) {
+    initPage();
+    return;
+  }
+  const observer = new MutationObserver(() => {
+    if (mainContent.classList.contains('show')) {
+      observer.disconnect();
       initPage();
     }
-  }, 500);
+  });
+  observer.observe(mainContent, { attributes: true, attributeFilter: ['class'] });
 }
 
-const introAlreadyPlayed = sessionStorage.getItem('introPlayed') === 'true';
-
-if (introAlreadyPlayed) {
-  loadingHidden = true;
-  if (loadingContainer) loadingContainer.style.display = 'none';
-  if (mainContent) mainContent.classList.add('show');
-  document.body.style.overflow = 'hidden';
-  pageInitialized = true;
-  initPage();
-} else {
-  sessionStorage.setItem('introPlayed', 'true');
-
-  if (loadingVideo) {
-    loadingVideo.addEventListener('ended', hideLoading);
-    loadingVideo.addEventListener('error', hideLoading);
-    if (loadingVideo.play) {
-      const p = loadingVideo.play();
-      if (p && p.catch) p.catch(() => {});
-    }
-  }
-
-  // Fallback : max 8 s
-  setTimeout(hideLoading, 8000);
-}
+watchMainVisibility();
 
 /* ------------------------------------------------------------------
    Tracé organique
@@ -113,7 +118,6 @@ function placeTrackerItems() {
     const pos = positions[i % positions.length];
     node.style.left = pos.x + '%';
     node.style.top = pos.y + '%';
-    // On centre le bouton sur son point
     node.style.transform = 'translate(-50%, -50%)';
   });
 }
@@ -143,7 +147,6 @@ function drawTrackerConnectors() {
 
   nodes.forEach((node, i) => {
     const nodeRect = node.getBoundingClientRect();
-    // On vise le centre du bouton
     const targetX = nodeRect.left + nodeRect.width / 2 - wrapRect.left;
     const targetY = nodeRect.top + nodeRect.height / 2 - wrapRect.top;
 
@@ -186,7 +189,7 @@ function drawOrganicMotif(svgId, W, H, opts) {
   const convergeY = opts.convergeY;
   const convergeStrength = opts.convergeStrength;
   const stops = opts.stops || [];
-  const STOP_RADIUS = opts.stopRadius || 30;
+  const STOP_RADIUS = opts.stopRadius || 32;
 
   function hitStop(x, y) {
     for (let i = 0; i < stops.length; i++) {
@@ -361,32 +364,5 @@ function generateBackgroundMotif() {
     pacman: true,
     stops,
     stopRadius: 32,
-  });
-}
-
-/* ------------------------------------------------------------------
-   Init
-------------------------------------------------------------------- */
-function initPage() {
-  placeTrackerItems();
-
-  requestAnimationFrame(() =>
-    requestAnimationFrame(() => {
-      placeTrackerItems();
-      drawTrackerConnectors();
-      generateTrackerMotif();
-      generateBackgroundMotif();
-    })
-  );
-
-  let resizeTimeout;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimeout);
-    resizeTimeout = setTimeout(() => {
-      placeTrackerItems();
-      drawTrackerConnectors();
-      generateTrackerMotif();
-      generateBackgroundMotif();
-    }, 150);
   });
 }
