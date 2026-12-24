@@ -11,15 +11,16 @@
   <!-- Décide AVANT l'affichage si l'intro a déjà été vue -->
   <script>
     (function () {
-      var vue = location.search.indexOf('vu') !== -1;
+      var dejaVu = location.search.indexOf('vu') !== -1;
       try {
-        vue = vue || sessionStorage.getItem('introPlayed') === 'true';
+        dejaVu = dejaVu || sessionStorage.getItem('introPlayed') === 'true';
         sessionStorage.setItem('introPlayed', 'true');
       } catch (e) {}
       var nav = performance.getEntriesByType('navigation')[0];
-      if (nav && nav.type === 'back_forward') vue = true;
-      if (vue) document.documentElement.classList.add('intro-vue');
-      // marque l'adresse : un retour arrière reviendra sur index.html?vu
+      var type = nav ? nav.type : '';
+      // retour arrière : jamais d'intro ; rechargement : intro rejouée
+      var sauter = type === 'back_forward' || (type !== 'reload' && dejaVu);
+      if (sauter) document.documentElement.classList.add('intro-vue');
       try { history.replaceState(null, '', '?vu'); } catch (e) {}
     })();
   </script>
