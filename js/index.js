@@ -65,9 +65,15 @@ function drawTrackerConnectors() {
   const nodes = document.querySelectorAll('.tracker-item');
   if (!wrap || !hub || !svg || !nodes.length) return;
 
+  // Nettoyer les anciens chemins
   svg.querySelectorAll('path.connector, path.connector-signal').forEach((p) => p.remove());
 
   const wrapRect = wrap.getBoundingClientRect();
+
+  // ✅ CORRECTION : viewBox synchronisé avec le conteneur
+  svg.setAttribute('viewBox', `0 0 ${wrapRect.width} ${wrapRect.height}`);
+  svg.setAttribute('preserveAspectRatio', 'none');
+
   const hubRect = hub.getBoundingClientRect();
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const svgNS = 'http://www.w3.org/2000/svg';
@@ -82,7 +88,9 @@ function drawTrackerConnectors() {
 
     if (isMobile) {
       const onLeft = i % 2 === 0;
-      targetX = onLeft ? nodeRect.left - wrapRect.left : nodeRect.right - wrapRect.left;
+      targetX = onLeft
+        ? nodeRect.left - wrapRect.left
+        : nodeRect.right - wrapRect.left;
       targetY = nodeRect.top + nodeRect.height / 2 - wrapRect.top;
     } else {
       targetX = nodeRect.left + nodeRect.width / 2 - wrapRect.left;
@@ -191,7 +199,10 @@ function drawOrganicMotif(svgId, W, H, opts) {
       const p2x = cx + Math.cos(a2) * r;
       const p2y = cy + Math.sin(a2) * r;
       const pac = document.createElementNS(svgNS, 'path');
-      pac.setAttribute('d', `M${cx.toFixed(1)},${cy.toFixed(1)} L${p1x.toFixed(1)},${p1y.toFixed(1)} A${r.toFixed(1)},${r.toFixed(1)} 0 1,0 ${p2x.toFixed(1)},${p2y.toFixed(1)} Z`);
+      pac.setAttribute(
+        'd',
+        `M${cx.toFixed(1)},${cy.toFixed(1)} L${p1x.toFixed(1)},${p1y.toFixed(1)} A${r.toFixed(1)},${r.toFixed(1)} 0 1,0 ${p2x.toFixed(1)},${p2y.toFixed(1)} Z`
+      );
       pac.setAttribute('class', 'is-dot');
       pac.setAttribute('opacity', '0.3');
       svg.appendChild(pac);
@@ -226,7 +237,11 @@ function generateTrackerMotif() {
   const W = Math.max(280, Math.round(rect.width));
   const H = Math.max(260, Math.round(rect.height));
   drawOrganicMotif('trackerMotif', W, H, {
-    strands: 7, bubbles: 18, convergeY: H * 0.5, convergeStrength: 0.2, pacman: true,
+    strands: 7,
+    bubbles: 18,
+    convergeY: H * 0.5,
+    convergeStrength: 0.2,
+    pacman: true,
   });
 }
 
@@ -234,16 +249,22 @@ function generateBackgroundMotif() {
   const W = Math.max(280, window.innerWidth);
   const H = Math.max(260, window.innerHeight);
   drawOrganicMotif('bgMotif', W, H, {
-    strands: 7, bubbles: 18, convergeY: H * 0.5, convergeStrength: 0.2, pacman: true,
+    strands: 7,
+    bubbles: 18,
+    convergeY: H * 0.5,
+    convergeStrength: 0.2,
+    pacman: true,
   });
 }
 
 function initPage() {
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    drawTrackerConnectors();
-    generateTrackerMotif();
-    generateBackgroundMotif();
-  }));
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      drawTrackerConnectors();
+      generateTrackerMotif();
+      generateBackgroundMotif();
+    })
+  );
 
   let resizeTimeout;
   window.addEventListener('resize', () => {
