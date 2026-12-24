@@ -7,23 +7,6 @@
   <link rel="icon" type="image/png" href="img/logo perso.png" />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/index.css?v=5" />
-
-  <!-- Décide AVANT l'affichage si l'intro a déjà été vue -->
-  <script>
-    (function () {
-      var dejaVu = location.search.indexOf('vu') !== -1;
-      try {
-        dejaVu = dejaVu || sessionStorage.getItem('introPlayed') === 'true';
-        sessionStorage.setItem('introPlayed', 'true');
-      } catch (e) {}
-      var nav = performance.getEntriesByType('navigation')[0];
-      var type = nav ? nav.type : '';
-      // retour arrière : jamais d'intro ; rechargement : intro rejouée
-      var sauter = type === 'back_forward' || (type !== 'reload' && dejaVu);
-      if (sauter) document.documentElement.classList.add('intro-vue');
-      try { history.replaceState(null, '', '?vu'); } catch (e) {}
-    })();
-  </script>
   <style>.intro-vue .loading-container { display: none; }</style>
 </head>
 <body>
@@ -41,7 +24,7 @@
 
     <header>
       <div class="logo">
-        <a href="index.html?vu">
+        <a href="index.html">
           <img src="img/logo insta.png" alt="Logo" />
         </a>
       </div>
@@ -79,7 +62,9 @@
 
   </div>
 
-  <!-- Joue l'intro uniquement au premier lancement -->
+  <script src="js/index.js?v=5"></script>
+
+  <!-- Intro : placé APRÈS index.js pour que les motifs et les mots se placent bien -->
   <script>
     (function () {
       var lc = document.getElementById('loadingContainer');
@@ -87,11 +72,20 @@
       var v = document.getElementById('loadingVideo');
       var fini = false;
 
-      if (document.documentElement.classList.contains('intro-vue')) {
-        // on attend que js/index.js soit chargé avant d'afficher la page
-        document.addEventListener('DOMContentLoaded', function () {
-          mc.classList.add('show');
-        });
+      var dejaVu = window.name === 'introVue';
+      try {
+        dejaVu = dejaVu || sessionStorage.getItem('introPlayed') === 'true';
+        sessionStorage.setItem('introPlayed', 'true');
+      } catch (e) {}
+      window.name = 'introVue';
+
+      var nav = performance.getEntriesByType('navigation')[0];
+      var type = nav ? nav.type : '';
+
+      // retour arrière : pas d'intro ; rechargement : intro rejouée
+      if (type === 'back_forward' || (type !== 'reload' && dejaVu)) {
+        document.documentElement.classList.add('intro-vue');
+        mc.classList.add('show');
         return;
       }
 
@@ -109,7 +103,5 @@
       setTimeout(fin, 6000);
     })();
   </script>
-
-  <script src="js/index.js?v=5"></script>
 </body>
 </html>
