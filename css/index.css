@@ -109,10 +109,11 @@ main { flex: 1; }
 }
 
 .tracker-hub {
-  width: 12px; height: 12px;
+  width: 10px; height: 10px;
   background: var(--line-tracker);
   border-radius: 50%;
-  margin: 0 auto 20px auto;
+  margin: 0 auto 30px auto;
+  box-shadow: 0 0 0 4px rgba(21, 101, 192, 0.12);
 }
 
 /* ---- SVG connecteurs du tracker ---- */
@@ -143,33 +144,76 @@ main { flex: 1; }
   pointer-events: none;
 }
 
-/* ---- Nœuds du tracker ---- */
+/* ---- Nœuds du tracker : FONDUS DANS LE DÉCOR ---- */
 .tracker {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 20px;
+  gap: 30px 40px;
   position: relative;
   z-index: 2;
 }
 
 .tracker-item {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 12px 24px;
+  padding: 8px 6px;
   color: var(--text-color);
   text-decoration: none;
   font-weight: 500;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid var(--line-bg);
-  transition: color 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  transition: color 0.35s ease, transform 0.35s ease;
 }
+
+/* petit point d'ancrage devant chaque libellé, comme un nœud de la ligne */
+.tracker-item::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--line-tracker);
+  opacity: 0.55;
+  transform: scale(1);
+  transition: opacity 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+/* soulignement fin qui apparaît au survol, dans le style des lignes du fond */
+.tracker-item::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 2px;
+  height: 1px;
+  background: var(--line-tracker);
+  opacity: 0;
+  transform: scaleX(0.4);
+  transform-origin: center;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
 .tracker-item:hover {
   color: var(--line-tracker);
-  border-color: var(--line-tracker);
   transform: translateY(-2px);
+}
+
+.tracker-item:hover::before {
+  opacity: 1;
+  transform: scale(1.25);
+  box-shadow: 0 0 0 5px rgba(21, 101, 192, 0.12);
+}
+
+.tracker-item:hover::after {
+  opacity: 0.8;
+  transform: scaleX(1);
 }
 
 /* ---- Footer ---- */
@@ -205,11 +249,13 @@ footer {
 
   .tracker {
     flex-direction: column;
-    align-items: stretch;
-    gap: 15px;
+    align-items: center;
+    gap: 22px;
   }
 
-  .tracker-item { width: 100%; }
+  .tracker-item {
+    font-size: 1rem;
+  }
 
   .footer-content {
     flex-direction: column;
