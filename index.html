@@ -61,33 +61,80 @@
 
   </div>
 
-  <!-- ✅ SCRIPT DE SECOURS INLINE : ferme l'anim quoi qu'il arrive -->
+  <!-- ✅ SCRIPT INLINE : gère l'anim UNIQUEMENT au premier lancement -->
   <script>
     (function () {
+      var STORAGE_KEY = 'introPlayed';
       var hidden = false;
-      function forceHide() {
+
+      function hideNow() {
         if (hidden) return;
         hidden = true;
         var lc = document.getElementById('loadingContainer');
         var mc = document.getElementById('mainContent');
         if (lc) {
           lc.classList.add('fade-out');
-          setTimeout(function () { lc.style.display = 'none'; }, 500);
+          setTimeout(function () { lc.style.display = 'none'; }, 400);
         }
         if (mc) mc.classList.add('show');
         document.body.style.overflow = 'hidden';
       }
 
-      // 1) Fin de la vidéo → hide immédiat
-      var v = document.getElementById('loadingVideo');
-      if (v) {
-        v.addEventListener('ended', forceHide);
-        v.addEventListener('error', forceHide);
-        if (v.play) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      function hideImmediate() {
+        // Sans fade : pour les retours / déjà joué
+        if (hidden) return;
+        hidden = true;
+        var lc = document.getElementById('loadingContainer');
+        var mc = document.getElementById('mainContent');
+        if (lc) lc.style.display = 'none';
+        if (mc) mc.classList.add('show');
+        document.body.style.overflow = 'hidden';
       }
 
-      // 2) Fallback absolu : 6 secondes max, même si tout plante
-      setTimeout(forceHide, 6000);
+      // 1) Vérifie si l'anim a déjà été jouée dans cette session
+      var alreadyPlayed = false;
+      try {
+        alreadyPlayed = sessionStorage.getItem(STORAGE_KEY) === 'true';
+      } catch (e) {
+        alreadyPlayed = false;
+      }
+
+      // 2) Si déjà jouée → hide immédiat, pas de vidéo
+      if (alreadyPlayed) {
+        var v0 = document.getElementById('loadingVideo');
+        if (v0) {
+          try { v0.pause(); v0.removeAttribute('autoplay'); } catch (e) {}
+        }
+        hideImmediate();
+        return;
+      }
+
+      // 3) Sinon : on marque comme jouée TOUT DE SUITE
+      try {
+        sessionStorage.setItem(STORAGE_KEY, 'true');
+      } catch (e) {}
+
+      // 4) Lance la vidéo + hide à la fin
+      var v = document.getElementById('loadingVideo');
+      if (v) {
+        v.addEventListener('ended', hideNow);
+        v.addEventListener('error', hideNow);
+        if (v.play) {
+          var p = v.play();
+          if (p && p.catch) p.catch(function () {});
+        }
+      }
+
+      // 5) Fallback : 6 s max
+      setTimeout(hideNow, 6000);
+
+      // 6) Gestion du retour arrière (bfcache) : si la page est restaurée
+      //    depuis le cache après un clic sur un lien, on cache tout de suite.
+      window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+          hideImmediate();
+        }
+      });
     })();
   </script>
 
