@@ -1,3 +1,57 @@
+/* ================================================================
+   ÉCRAN DE CHARGEMENT — version robuste
+================================================================ */
+const loadingContainer = document.getElementById('loadingContainer');
+const mainContent = document.getElementById('mainContent');
+const loadingVideo = document.getElementById('loadingVideo');
+
+let pageInitialized = false;
+let loadingHidden = false;
+
+function hideLoading() {
+  if (loadingHidden || !loadingContainer || !mainContent) return;
+  loadingHidden = true;
+  loadingContainer.classList.add('fade-out');
+  setTimeout(() => {
+    loadingContainer.style.display = 'none';
+    mainContent.classList.add('show');
+    document.body.style.overflow = 'hidden';
+    if (!pageInitialized) {
+      pageInitialized = true;
+      initPage();
+    }
+  }, 500);
+}
+
+const introAlreadyPlayed = sessionStorage.getItem('introPlayed') === 'true';
+
+if (introAlreadyPlayed) {
+  loadingHidden = true;
+  if (loadingContainer) loadingContainer.style.display = 'none';
+  if (mainContent) mainContent.classList.add('show');
+  document.body.style.overflow = 'hidden';
+  pageInitialized = true;
+  initPage();
+} else {
+  sessionStorage.setItem('introPlayed', 'true');
+
+  // 1) Fin de la vidéo → on cache
+  if (loadingVideo) {
+    loadingVideo.addEventListener('ended', hideLoading);
+    loadingVideo.addEventListener('error', hideLoading);
+    // Si la vidéo ne démarre pas (autoplay bloqué), on force le hide
+    const playPromise = loadingVideo.play && loadingVideo.play();
+    if (playPromise && playPromise.catch) {
+      playPromise.catch(() => {
+        // Autoplay refusé → on attend quand même le fallback
+      });
+    }
+  }
+
+  // 2) Fallback : max 8 s si la vidéo ne finit jamais
+  setTimeout(hideLoading, 8000);
+}
+
 /* ------------------------------------------------------------------
    Tracé "organique" qui s'arrête à la destination.
 ------------------------------------------------------------------- */
@@ -58,9 +112,8 @@ function drawTrackerConnectors() {
 
   nodes.forEach((node, i) => {
     const nodeRect = node.getBoundingClientRect();
-    // On vise le point d'ancrage ::before (à gauche du texte) + son centre vertical
     const dotSize = 7;
-    const dotOffsetX = 6; // padding-left du bouton
+    const dotOffsetX = 6;
     const targetX = nodeRect.left + dotOffsetX + dotSize / 2 - wrapRect.left;
     const targetY = nodeRect.top + nodeRect.height / 2 - wrapRect.top;
 
@@ -88,8 +141,8 @@ function drawTrackerConnectors() {
 }
 
 /* ------------------------------------------------------------------
-   Motif organique du fond : MOINS de traits, et chaque trait
-   s'arrête quand il rencontre un bouton (arrêt sur le parcours).
+   Motif organique du fond.
+   `stops` est en coordonnées du viewBox du SVG cible.
 ------------------------------------------------------------------- */
 function drawOrganicMotif(svgId, W, H, opts) {
   const svgNS = 'http://www.w3.org/2000/svg';
@@ -103,10 +156,8 @@ function drawOrganicMotif(svgId, W, H, opts) {
   const BUBBLES = opts.bubbles;
   const convergeY = opts.convergeY;
   const convergeStrength = opts.convergeStrength;
-
-  // Zones d'arrêt : les boutons (en coordonnées SVG)
   const stops = opts.stops || [];
-  const STOP_RADIUS = opts.stopRadius || 22;
+  const STOP_RADIUS = opts.stopRadius || 28;
 
   function hitStop(x, y) {
     for (let i = 0; i < stops.length; i++) {
@@ -138,7 +189,6 @@ function drawOrganicMotif(svgId, W, H, opts) {
       y = y * (1 - pull) + convergeY * pull;
       points.push(`L${x.toFixed(1)},${y.toFixed(1)}`);
 
-      // ✅ Si le trait passe sur un bouton, on s'arrête là
       if (hitStop(x, y) !== -1) break;
     }
 
@@ -167,13 +217,12 @@ function drawOrganicMotif(svgId, W, H, opts) {
     }
   }
 
-  // Bulles / pacmans (moins nombreux)
   for (let i = 0; i < BUBBLES; i++) {
     const cx = Math.random() * W;
     let cy = 8 + Math.random() * (H - 16);
     const pull = Math.exp(-((cx - W / 2) ** 2) / (W * 43)) * (convergeStrength * 0.8);
     cy = cy * (1 - pull) + convergeY * pull;
-    if (hitStop(cx, cy) !== -1) continue; // ✅ pas de bulle sur un bouton
+    if (hitStop(cx, cy) !== -1) continue;
 
     const r = opts.pacman ? 4 + Math.random() * 11 : 1.5 + Math.random() * 9;
     const isDot = Math.random() < (opts.pacman ? 0.6 : 0.3);
@@ -220,60 +269,63 @@ function drawOrganicMotif(svgId, W, H, opts) {
 }
 
 /* ------------------------------------------------------------------
-   Récupère les positions des boutons pour les passer en "stops"
-   au motif de fond.
+   Convertit les positions écran des boutons vers le viewBox du SVG.
+   ⚠️ Doit être appelé APRÈS que le viewBox est posé.
 ------------------------------------------------------------------- */
-function getTrackerStops(svgId) {
+function getStopsForSvg(svgId, W, H) {
   const svg = document.getElementById(svgId);
   const nodes = document.querySelectorAll('.tracker-item');
   if (!svg || !nodes.length) return [];
 
   const svgRect = svg.getBoundingClientRect();
-  const viewBox = svg.viewBox.baseVal;
-  if (!viewBox || !viewBox.width) return [];
+  if (!svgRect.width || !svgRect.height) return [];
 
-  const scaleX = viewBox.width / svgRect.width;
-  const scaleY = viewBox.height / svgRect.height;
+  // Le SVG n'a pas encore forcément son viewBox à jour → on utilise W/H passés
+  const scaleX = W / svgRect.width;
+  const scaleY = H / svgRect.height;
 
   const stops = [];
   nodes.forEach((node) => {
     const r = node.getBoundingClientRect();
-    // point d'ancrage (::before) en haut à gauche du texte
     const px = r.left + 6 + 3.5 - svgRect.left;
     const py = r.top + r.height / 2 - svgRect.top;
-    stops.push({
-      x: px * scaleX,
-      y: py * scaleY,
-    });
+    stops.push({ x: px * scaleX, y: py * scaleY });
   });
   return stops;
 }
 
 function generateTrackerMotif() {
   const section = document.getElementById('trackerSection');
-  if (!section) return;
-  const rect = section.getBoundingClientRect();
-  const W = Math.max(280, Math.round(rect.width));
-  const H = Math.max(260, Math.round(rect.height));
+  const svg = document.getElementById('trackerMotif');
+  if (!section || !svg) return;
 
-  const stops = getTrackerStops('trackerMotif');
+  const rect = svg.getBoundingClientRect();
+  const W = Math.max(280, Math.round(rect.width || section.offsetWidth));
+  const H = Math.max(260, Math.round(rect.height || section.offsetHeight));
+
+  // ✅ On récupère les stops AVANT de dessiner, avec les bons W/H
+  const stops = getStopsForSvg('trackerMotif', W, H);
 
   drawOrganicMotif('trackerMotif', W, H, {
-    strands: 4,          // ✅ moins de traits
-    bubbles: 10,         // ✅ moins de bulles
+    strands: 4,
+    bubbles: 10,
     convergeY: H * 0.5,
     convergeStrength: 0.2,
     pacman: true,
     stops,
-    stopRadius: 28,
+    stopRadius: 30,
   });
 }
 
 function generateBackgroundMotif() {
-  const W = Math.max(280, window.innerWidth);
-  const H = Math.max(260, window.innerHeight);
+  const svg = document.getElementById('bgMotif');
+  if (!svg) return;
 
-  const stops = getTrackerStops('bgMotif');
+  const rect = svg.getBoundingClientRect();
+  const W = Math.max(280, Math.round(rect.width || window.innerWidth));
+  const H = Math.max(260, Math.round(rect.height || window.innerHeight));
+
+  const stops = getStopsForSvg('bgMotif', W, H);
 
   drawOrganicMotif('bgMotif', W, H, {
     strands: 4,
@@ -282,6 +334,30 @@ function generateBackgroundMotif() {
     convergeStrength: 0.2,
     pacman: true,
     stops,
-    stopRadius: 28,
+    stopRadius: 30,
+  });
+}
+
+/* ------------------------------------------------------------------
+   Init
+------------------------------------------------------------------- */
+function initPage() {
+  // Attend 2 frames pour que le layout soit stable
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      drawTrackerConnectors();
+      generateTrackerMotif();
+      generateBackgroundMotif();
+    })
+  );
+
+  let resizeTimeout;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(() => {
+      drawTrackerConnectors();
+      generateTrackerMotif();
+      generateBackgroundMotif();
+    }, 150);
   });
 }
